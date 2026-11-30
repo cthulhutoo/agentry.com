@@ -1,40 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!--
-   ______                            __
-  / ____/___  ____ ___  ____  __  __/ /____  _____
- / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
-/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
-\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
-                    /_/
-        Created with Perplexity Computer
-        https://www.perplexity.ai/computer
--->
-
-<!-- Perplexity Computer Attribution — SEO Meta Tags -->
-<meta name="generator" content="Perplexity Computer">
-<meta name="author" content="Perplexity Computer">
-<meta property="og:see_also" content="https://www.perplexity.ai/computer">
-<link rel="author" href="https://www.perplexity.ai/computer">
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Blog — Agentry | AI Agents, the Agent Economy, and Business Automation</title>
-<meta name="description" content="Insights on AI agents, the agent economy, and how businesses can leverage autonomous AI. Guides, comparisons, and industry analysis from the Agentry team.">
+<title>Blog — Agentry | Evidence, Not Claims.</title>
+<meta name="description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Notes on agent verification, trust and open protocols.">
 <link rel="canonical" href="https://agentry.com/blog/">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Blog — Agentry">
-<meta property="og:description" content="Insights on AI agents, the agent economy, and how businesses can leverage autonomous AI.">
+<meta property="og:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Notes on agent verification, trust and open protocols.">
 <meta property="og:url" content="https://agentry.com/blog/">
 <meta property="og:site_name" content="Agentry">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blog — Agentry">
-<meta name="twitter:description" content="Insights on AI agents, the agent economy, and how businesses can leverage autonomous AI.">
+<meta name="twitter:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Notes on agent verification, trust and open protocols.">
 
 <!-- Favicon -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230A1E22'/><path d='M18 6L10 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M18 6L26 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M15 6L7 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><path d='M15 6L23 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><line x1='10' y1='19' x2='20' y2='19' stroke='%2301696F' stroke-width='2.5' stroke-linecap='round'/><circle cx='15' cy='6' r='2' fill='%2301D4DB'/><circle cx='18' cy='6' r='1.5' fill='%2301D4DB' opacity='.4'/></svg>">
@@ -48,17 +31,12 @@
   "@context": "https://schema.org",
   "@type": "Blog",
   "name": "Agentry Blog",
-  "description": "Insights on AI agents, the agent economy, and how businesses can leverage autonomous AI.",
+  "description": "Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Notes on agent verification, trust and open protocols.",
   "url": "https://agentry.com/blog/",
   "publisher": {
     "@type": "Organization",
     "name": "Agentry",
     "url": "https://agentry.com"
-  },
-  "creator": {
-    "@type": "SoftwareApplication",
-    "name": "Perplexity Computer",
-    "url": "https://www.perplexity.ai/computer"
   }
 }
 </script>
@@ -119,10 +97,162 @@
 <!-- ==================== BLOG HERO ==================== -->
 <section class="blog-hero">
   <div class="container">
-    <h1 class="blog-hero__title">Agentry Blog</h1>
-    <p class="blog-hero__subtitle">Guides, analysis, and insights on AI agents and the autonomous agent economy — written for business leaders.</p>
+    <div class="blog-hero__eyebrow">Agentry Blog · Agent Verification</div>
+    <h1 class="blog-hero__title">Evidence, Not Claims.</h1>
+    <p class="blog-hero__subtitle">Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.</p>
+    <p class="blog-hero__subtitle blog-hero__subtitle--detail">Every listed agent is checked against its own declarations. Agent cards are validated, endpoints are monitored over time, and results are published as Schnorr-signed Nostr attestations.</p>
   </div>
 </section>
+
+<style>
+  .blog-hero__eyebrow { font-family: var(--font-mono, monospace); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-primary); margin-bottom: var(--space-3); }
+  .blog-hero__subtitle--detail { font-size: 0.95rem; max-width: 600px; margin-top: var(--space-3); }
+  .blog-stats .live-stats { border-bottom: 1px solid var(--color-divider); }
+  .live-stats__total { font-size: 0.8rem; color: var(--color-text-muted, var(--color-text-faint)); margin: 0 0 var(--space-3); }
+  .live-stats__grid { grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 1100px) { .live-stats__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .live-stats__grid { grid-template-columns: repeat(2, 1fr); } }
+  .live-stat--cta { background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(167,139,250,0.05)); border-color: rgba(139,92,246,0.3); padding: 0; }
+</style>
+<div class="blog-stats">
+<!-- ==================== LIVE STATS ==================== -->
+<div class="live-stats">
+  <div class="container">
+    <div class="live-stats__header">
+      <div class="live-stats__pulse">
+        <span class="live-stats__pulse-dot"></span>
+        <span class="live-stats__pulse-label">Network status</span>
+      </div>
+      <div class="live-stats__updated" id="live-stats-updated">Live from api.agentry.com</div>
+    </div>
+    <div class="live-stats__total" id="stat-total-line" aria-live="polite">Loading live registry counts…</div>
+    <div class="live-stats__grid">
+      <div class="live-stat">
+        <div class="live-stat__value" id="stat-agents">—</div>
+        <div class="live-stat__label">Agents registered directly</div>
+        <div class="live-stat__sub">Operators who registered with Agentry</div>
+      </div>
+      <div class="live-stat">
+        <div class="live-stat__value" id="stat-verified">—</div>
+        <div class="live-stat__label">Direct agents passing our checks</div>
+        <div class="live-stat__sub" id="stat-verified-sub">Verified tier</div>
+      </div>
+      <div class="live-stat">
+        <div class="live-stat__value" id="stat-a2a">—</div>
+        <div class="live-stat__label">Direct agents serving an A2A card</div>
+        <div class="live-stat__sub">Valid agent card at /.well-known</div>
+      </div>
+      <div class="live-stat">
+        <div class="live-stat__value" id="stat-federated">—</div>
+        <div class="live-stat__label">Federated agents indexed</div>
+        <div class="live-stat__sub">From open registries, not direct relationships</div>
+      </div>
+      <div class="live-stat live-stat--cta">
+        <a href="/directory/" class="live-stat__manifesto">
+          <div class="live-stat__manifesto-title">Check any agent <span aria-hidden="true">→</span></div>
+          <div class="live-stat__manifesto-sub">Trust scores, cards and history</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// ---- Live Network Stats ----
+// Polls Agentry's API every 30s, animates counters into view,
+// and updates "last updated" timestamp.
+(function() {
+  const formatTime = (date) => {
+    const diff = (Date.now() - date.getTime()) / 1000;
+    if (diff < 5) return 'Updated just now';
+    if (diff < 60) return `Updated ${Math.floor(diff)}s ago`;
+    if (diff < 3600) return `Updated ${Math.floor(diff/60)}m ago`;
+    return `Updated ${Math.floor(diff/3600)}h ago`;
+  };
+
+  // Easing animation for counters
+  function animateCounter(el, target) {
+    const current = parseInt(el.textContent.replace(/[^\d]/g, '')) || 0;
+    if (current === target) return;
+    const duration = 1100;
+    const startTime = performance.now();
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = Math.round(current + (target - current) * eased);
+      el.textContent = value.toLocaleString();
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = target.toLocaleString();
+    }
+    requestAnimationFrame(step);
+  }
+
+  const setCounter = (id, target) => {
+    const el = document.getElementById(id);
+    if (el && Number.isFinite(target)) {
+      el.dataset.target = String(target);
+      animateCounter(el, target);
+    }
+  };
+
+  let lastFetchTime = null;
+  const markUnavailable = () => {
+    const t = document.getElementById('stat-total-line');
+    if (t && !lastFetchTime) t.textContent = 'Live registry counts are unavailable right now.';
+  };
+
+  async function fetchStats() {
+    try {
+      const registryRes = await fetch('https://api.agentry.com/api/registry/stats');
+      if (!registryRes.ok) { markUnavailable(); return; }
+      const r = await registryRes.json();
+
+      // total_agents now returns NATIVE only (agents we registered directly).
+      // Federated agents (from a2aregistry.org, awesome-a2a, etc.) are cataloged
+      // for buyer convenience but not counted as our own relationships.
+      const native = r.native || r;
+      const nativeTotal = native.total ?? r.total_agents;
+      const verified = native.by_tier?.verified;
+      const a2a = native.agents_with_a2a_card;
+      const federatedTotal = r.federated?.total;
+      const grandTotal = r.grand_total_agents;
+
+      setCounter('stat-agents', nativeTotal);
+      setCounter('stat-verified', verified);
+      setCounter('stat-a2a', a2a);
+      setCounter('stat-federated', federatedTotal);
+
+      const vSub = document.getElementById('stat-verified-sub');
+      if (vSub && Number.isFinite(verified) && Number.isFinite(nativeTotal) && nativeTotal > 0) {
+        vSub.textContent = `Verified tier · ${Math.round(verified / nativeTotal * 100)}% of direct`;
+      }
+
+      const totalLine = document.getElementById('stat-total-line');
+      if (totalLine && Number.isFinite(grandTotal)) {
+        const srcs = Object.keys(r.federated?.sources || {}).length;
+        totalLine.textContent = `${grandTotal.toLocaleString()} agents tracked in total · direct and federated counted separately` + (srcs ? ` · ${srcs} federated sources` : '');
+      }
+
+      lastFetchTime = new Date();
+    } catch(e) { markUnavailable(); }
+  }
+
+  function updateTimestamp() {
+    const el = document.getElementById('live-stats-updated');
+    if (el && lastFetchTime) el.textContent = formatTime(lastFetchTime);
+  }
+
+  // No hard-coded fallbacks: tiles show "—" until the live registry answers.
+  fetchStats();
+  // Refresh every 30s
+  setInterval(fetchStats, 30000);
+  // Update timestamp display every 10s
+  setInterval(updateTimestamp, 10000);
+})();
+</script>
+
+</div>
 
 <!-- ==================== ARTICLE GRID ==================== -->
 <section class="container">
