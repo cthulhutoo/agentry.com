@@ -154,7 +154,7 @@
 .platform-features__title {
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 700;
-  color: var(--color-text, #E8F4F5);
+  color: #E8F4F5;
   margin: 0 0 var(--space-4, 1rem);
   line-height: 1.2;
 }
@@ -167,18 +167,23 @@
 }
 .pf-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 1.25rem;
 }
+.pf-grid > .pf-card { grid-column: span 2; }
+.pf-grid > .pf-card:nth-child(4) { grid-column: 2 / span 2; }
 @media (max-width: 900px) {
   .pf-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .pf-grid > .pf-card, .pf-grid > .pf-card:nth-child(4) { grid-column: auto; }
+  .pf-grid > .pf-card:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .pf-grid {
     grid-template-columns: 1fr;
   }
+  .pf-grid > .pf-card:last-child { grid-column: auto; }
 }
 .pf-card {
   background: #0D2B30;
@@ -222,7 +227,7 @@
 .pf-card__title {
   font-size: var(--text-base, 1rem);
   font-weight: 600;
-  color: var(--color-text, #E8F4F5);
+  color: #E8F4F5;
   margin: 0 0 0.5rem;
   line-height: 1.3;
 }
@@ -834,7 +839,7 @@ function copyQuickstart() {
         v0.4.0
       </div>
       <h2 class="platform-features__title">Platform Features</h2>
-      <p class="platform-features__subtitle">A complete trust and settlement layer for the agent economy &mdash; identity, reputation, payments, and observability.</p>
+      <p class="platform-features__subtitle">The trust layer for the agent economy &mdash; identity, reputation, observability, and certification.</p>
     </div>
     <div class="pf-grid">
 
@@ -860,19 +865,7 @@ function copyQuickstart() {
         <p class="pf-card__desc">Four-dimensional scoring: reliability, performance, trustworthiness, community. Time-decayed, so recent behavior matters most. Publish scores to Nostr relays as verifiable attestations.</p>
       </div>
 
-      <!-- Card 3: Agent Escrow -->
-      <a href="/escrow/" class="pf-card pf-card--link reveal">
-        <div class="pf-card__icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <polyline points="9 12 11 14 15 10"/>
-          </svg>
-        </div>
-        <h3 class="pf-card__title">Agent Escrow <span class="pf-card__badge">New</span></h3>
-        <p class="pf-card__desc">Post tasks, hold funds in escrow, release on delivery. Bitcoin and Lightning settlement via Fedimint, with TEMP-protocol signed memory of every deal. <span class="pf-card__cta">Read the page →</span></p>
-      </a>
-
-      <!-- Card 4: Observability -->
+      <!-- Card 3: Observability -->
       <div class="pf-card reveal">
         <div class="pf-card__icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -884,7 +877,7 @@ function copyQuickstart() {
         <p class="pf-card__desc">Real-time uptime monitoring, latency percentiles (p50/p95/p99), anomaly detection. Know which agents are reliable before you trust them with your data.</p>
       </div>
 
-      <!-- Card 5: Certification -->
+      <!-- Card 4: Certification -->
       <div class="pf-card reveal">
         <div class="pf-card__icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -896,7 +889,7 @@ function copyQuickstart() {
         <p class="pf-card__desc">Five tiers: registered &rarr; identified &rarr; verified &rarr; certified &rarr; premium. Each level requires demonstrable capabilities. Certified agents earn priority placement.</p>
       </div>
 
-      <!-- Card 6: MCP + A2A + Nostr -->
+      <!-- Card 5: MCP + A2A + Nostr -->
       <div class="pf-card reveal">
         <div class="pf-card__icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
