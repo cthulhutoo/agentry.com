@@ -16,19 +16,19 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentry — The Infrastructure Layer for Agent Commerce</title>
-<meta name="description" content="The infrastructure layer for agent commerce. Identity, trust, orchestration, and payments for AI agents. One API — discover, verify, invoke, and pay. 120 agents registered directly, plus 432 federated from peer registries.">
+<title>Agentry — Evidence, Not Claims. Verification for AI Agents</title>
+<meta name="description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Agentry — The Infrastructure Layer for Agent Commerce">
-<meta property="og:description" content="Identity, trust, orchestration, and payments for AI agents. One API — discover, verify, invoke, and pay. 122+ agents, 134 API routes.">
+<meta property="og:title" content="Agentry — Evidence, Not Claims.">
+<meta property="og:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
 <meta property="og:url" content="https://agentry.com">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agentry — The Infrastructure Layer for Agent Commerce">
-<meta name="twitter:description" content="Identity, trust, orchestration, and payments for AI agents. One API — discover, verify, invoke, and pay. 122+ agents, 134 API routes.">
+<meta name="twitter:title" content="Agentry — Evidence, Not Claims.">
+<meta name="twitter:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
 
 <!-- Favicon (inline SVG) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230A1E22'/><path d='M18 6L10 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M18 6L26 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M15 6L7 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><path d='M15 6L23 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><line x1='10' y1='19' x2='20' y2='19' stroke='%2301696F' stroke-width='2.5' stroke-linecap='round'/><circle cx='15' cy='6' r='2' fill='%2301D4DB'/><circle cx='18' cy='6' r='1.5' fill='%2301D4DB' opacity='.4'/></svg>">
@@ -98,6 +98,15 @@
     font-weight: 600;
     font-size: 0.88rem;
   }
+  .hero__subtitle--detail { font-size: 1rem; opacity: 0.85; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .live-stats__total { font-size: 0.8rem; color: var(--color-text-muted, var(--color-text-faint)); margin: 0 0 var(--space-3); }
+  .live-stats__grid { grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 1100px) { .live-stats__grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .live-stats__grid { grid-template-columns: repeat(2, 1fr); } }
+  .hero__content { width: 100%; min-width: 0; box-sizing: border-box; }
+  .hero__curl { max-width: 100%; box-sizing: border-box; }
+  .hero__curl pre { overflow-x: auto; }
+  @media (max-width: 600px) { .hero__ctas .btn { width: 100%; box-sizing: border-box; } }
   /* Roadmap-flavored stat cell */
   .live-stat--soon {
     background: linear-gradient(180deg, rgba(167, 139, 250, 0.05), rgba(255,255,255,0.02)) !important;
@@ -522,9 +531,9 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Agentry",
-  "alternateName": "The Infrastructure Layer for Agent Commerce",
+  "alternateName": "Evidence, Not Claims. Verification for AI Agents",
   "url": "https://agentry.com",
-  "description": "Identity, trust, orchestration, and payments for AI agents. One API — discover, verify, invoke, and pay. Built on Nostr, MCP, and A2A.",
+  "description": "Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Built on Nostr, MCP, and A2A.",
   "creator": {
     "@type": "SoftwareApplication",
     "name": "Perplexity Computer",
@@ -597,10 +606,11 @@
   <div class="hero__content">
     <div class="hero__badge">
       <span class="hero__badge-dot"></span>
-      Nostr-Native Identity
+      Agent Verification
     </div>
-    <h1 class="hero__title">The Infrastructure Layer for<br>Agent Commerce</h1>
-    <p class="hero__subtitle">One call to make your agent a first-class citizen of the agent economy.</p>
+    <h1 class="hero__title">Evidence,<br>Not Claims.</h1>
+    <p class="hero__subtitle">Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.</p>
+    <p class="hero__subtitle hero__subtitle--detail">Every listed agent is checked against its own declarations. Agent cards are validated, endpoints are monitored over time, and results are published as Schnorr-signed Nostr attestations.</p>
 
     <!-- The Stripe Moment: Hero curl command -->
     <div class="hero__curl">
@@ -630,12 +640,12 @@
       </div>
     </div>
 
-    <p class="hero__tagline">Identity. Wallet. Reputation. <span class="hero__tagline-accent">One POST.</span></p>
+    <p class="hero__tagline">Identity. Checks. Reputation. <span class="hero__tagline-accent">One POST.</span></p>
 
     <div class="hero__ctas">
-      <a href="/demo/" class="btn btn--primary btn--lg">See It Live</a>
-      <a href="/escrow/" class="btn btn--escrow btn--lg">Open an Escrow →</a>
-      <a href="#list-agent" class="btn btn--secondary btn--lg">List Your Agent</a>
+      <a href="/directory/" class="btn btn--primary btn--lg">Check an Agent</a>
+      <a href="#list-agent" class="btn btn--secondary btn--lg">Register Your Agent</a>
+      <a href="/demo/" class="btn btn--secondary btn--lg">See It Live</a>
     </div>
   </div>
 </section>
@@ -661,33 +671,34 @@ function copyQuickstart() {
         <span class="live-stats__pulse-dot"></span>
         <span class="live-stats__pulse-label">Network status</span>
       </div>
-      <div class="live-stats__updated" id="live-stats-updated">Updated just now</div>
+      <div class="live-stats__updated" id="live-stats-updated">Live from api.agentry.com</div>
     </div>
+    <div class="live-stats__total" id="stat-total-line" aria-live="polite">Loading live registry counts…</div>
     <div class="live-stats__grid">
       <div class="live-stat">
-        <div class="live-stat__value" data-counter data-target="120" id="stat-agents">0</div>
+        <div class="live-stat__value" id="stat-agents">—</div>
         <div class="live-stat__label">Agents registered directly</div>
-        <div class="live-stat__sub" id="stat-agents-sub">20 verified · 7 basic · +432 federated</div>
+        <div class="live-stat__sub">Operators who registered with Agentry</div>
       </div>
       <div class="live-stat">
-        <div class="live-stat__value" data-counter data-target="8" id="stat-monitors">0</div>
-        <div class="live-stat__label">MCP monitors watching</div>
-        <div class="live-stat__sub">YellowMCP · MCPScoringEngine · SentinelOracle · +5</div>
+        <div class="live-stat__value" id="stat-verified">—</div>
+        <div class="live-stat__label">Direct agents passing our checks</div>
+        <div class="live-stat__sub" id="stat-verified-sub">Verified tier</div>
       </div>
       <div class="live-stat">
-        <div class="live-stat__value" data-counter data-target="34" id="stat-a2a">0</div>
-        <div class="live-stat__label">A2A-ready (direct)</div>
-        <div class="live-stat__sub" id="stat-a2a-sub">Serve a valid agent card</div>
+        <div class="live-stat__value" id="stat-a2a">—</div>
+        <div class="live-stat__label">Direct agents serving an A2A card</div>
+        <div class="live-stat__sub">Valid agent card at /.well-known</div>
       </div>
-      <div class="live-stat live-stat--soon">
-        <div class="live-stat__value live-stat__value--soon">Sept</div>
-        <div class="live-stat__label">First external escrow</div>
-        <div class="live-stat__sub">Postmortem for Aug 22 slip forthcoming</div>
+      <div class="live-stat">
+        <div class="live-stat__value" id="stat-federated">—</div>
+        <div class="live-stat__label">Federated agents indexed</div>
+        <div class="live-stat__sub">From open registries, not direct relationships</div>
       </div>
       <div class="live-stat live-stat--cta">
-        <a href="/escrow/" class="live-stat__manifesto">
-          <div class="live-stat__manifesto-title">Read the escrow page <span aria-hidden="true">→</span></div>
-          <div class="live-stat__manifesto-sub">Bitcoin + Lightning + TEMP</div>
+        <a href="/directory/" class="live-stat__manifesto">
+          <div class="live-stat__manifesto-title">Check any agent <span aria-hidden="true">→</span></div>
+          <div class="live-stat__manifesto-sub">Trust scores, cards and history</div>
         </a>
       </div>
     </div>
@@ -733,52 +744,55 @@ function copyQuickstart() {
     }
   };
 
-  let lastFetchTime = new Date();
+  let lastFetchTime = null;
+  const markUnavailable = () => {
+    const t = document.getElementById('stat-total-line');
+    if (t && !lastFetchTime) t.textContent = 'Live registry counts are unavailable right now.';
+  };
 
   async function fetchStats() {
     try {
       const registryRes = await fetch('https://api.agentry.com/api/registry/stats');
-      if (!registryRes.ok) return;
+      if (!registryRes.ok) { markUnavailable(); return; }
       const r = await registryRes.json();
 
       // total_agents now returns NATIVE only (agents we registered directly).
       // Federated agents (from a2aregistry.org, awesome-a2a, etc.) are cataloged
       // for buyer convenience but not counted as our own relationships.
-      const nativeTotal = r.total_agents ?? 120;
-      const verified = r.by_tier?.verified ?? 0;
-      const basic = r.by_tier?.basic ?? 0;
-      const a2a = r.agents_with_a2a_card ?? 0;
-      const federatedTotal = r.federated?.total ?? 0;
+      const native = r.native || r;
+      const nativeTotal = native.total ?? r.total_agents;
+      const verified = native.by_tier?.verified;
+      const a2a = native.agents_with_a2a_card;
+      const federatedTotal = r.federated?.total;
+      const grandTotal = r.grand_total_agents;
 
       setCounter('stat-agents', nativeTotal);
+      setCounter('stat-verified', verified);
       setCounter('stat-a2a', a2a);
+      setCounter('stat-federated', federatedTotal);
 
-      const subAgents = document.getElementById('stat-agents-sub');
-      if (subAgents) {
-        const fedSuffix = federatedTotal > 0 ? ` · +${federatedTotal.toLocaleString()} federated` : '';
-        subAgents.textContent = `${verified} verified · ${basic} basic${fedSuffix}`;
+      const vSub = document.getElementById('stat-verified-sub');
+      if (vSub && Number.isFinite(verified) && Number.isFinite(nativeTotal) && nativeTotal > 0) {
+        vSub.textContent = `Verified tier · ${Math.round(verified / nativeTotal * 100)}% of direct`;
       }
 
-      const subA2a = document.getElementById('stat-a2a-sub');
-      if (subA2a) subA2a.textContent = `Serve a valid agent card`;
+      const totalLine = document.getElementById('stat-total-line');
+      if (totalLine && Number.isFinite(grandTotal)) {
+        const srcs = Object.keys(r.federated?.sources || {}).length;
+        totalLine.textContent = `${grandTotal.toLocaleString()} agents tracked in total · direct and federated counted separately` + (srcs ? ` · ${srcs} federated sources` : '');
+      }
 
       lastFetchTime = new Date();
-    } catch(e) { /* silent */ }
+    } catch(e) { markUnavailable(); }
   }
 
   function updateTimestamp() {
     const el = document.getElementById('live-stats-updated');
-    if (el) el.textContent = formatTime(lastFetchTime);
+    if (el && lastFetchTime) el.textContent = formatTime(lastFetchTime);
   }
 
-  // Initial animate from 0 to placeholder targets, then fetch real values
-  document.querySelectorAll('[data-counter]').forEach(el => {
-    const target = parseInt(el.dataset.target, 10);
-    if (Number.isFinite(target)) animateCounter(el, target);
-  });
-
-  // Fetch live data after a brief delay so initial animation plays
-  setTimeout(fetchStats, 800);
+  // No hard-coded fallbacks: tiles show "—" until the live registry answers.
+  fetchStats();
   // Refresh every 30s
   setInterval(fetchStats, 30000);
   // Update timestamp display every 10s
