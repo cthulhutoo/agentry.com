@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """
 Agentry End-to-End Commerce Proof of Concept
@@ -17,13 +16,28 @@ Run on the VPS: python3 /opt/agentry/e2e_commerce_test.py
 """
 
 import json
+import os
 import subprocess
 import time
 import sys
 from datetime import datetime, timezone
 
 API = "https://api.agentry.com"
-ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
+def _load_admin_key(env_file="/opt/agentry/.env.systemd"):
+    """ADMIN_KEY from the environment, else from the service env file (root-only)."""
+    key = os.environ.get("ADMIN_KEY", "")
+    if key:
+        return key
+    try:
+        with open(env_file) as f:
+            for line in f:
+                if line.startswith("ADMIN_KEY="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ""
+
+ADMIN_KEY = _load_admin_key()
 FEDIMINT_CLI = "/usr/bin/fedimint-cli"
 FEDIMINT_DATA = "/var/lib/fedimint-client"
 
