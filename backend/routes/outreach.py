@@ -11,13 +11,14 @@ import os
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException
+from admin_auth import admin_ok, require_agent_owner
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/admin/outreach", tags=["outreach"])
 
-ADMIN_KEY = os.getenv("ADMIN_KEY", "agentry-admin-2026")
+# Admin key comes from the environment via admin_auth.admin_ok
 SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY", "")
 FROM_EMAIL = os.getenv("FROM_EMAIL", "hello@agentry.com")
 FROM_NAME = "Ryan @ Agentry"
@@ -224,7 +225,7 @@ async def send_outreach(
     x_admin_key: str = Header(..., alias="X-Admin-Key"),
 ) -> dict:
     """Send a single outreach email."""
-    if x_admin_key != ADMIN_KEY:
+    if not admin_ok(x_admin_key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
     vars_ = {
@@ -245,7 +246,7 @@ async def send_bulk_outreach(
     x_admin_key: str = Header(..., alias="X-Admin-Key"),
 ) -> dict:
     """Send outreach emails to multiple recipients."""
-    if x_admin_key != ADMIN_KEY:
+    if not admin_ok(x_admin_key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
     results = []
@@ -270,7 +271,7 @@ async def list_templates(
     x_admin_key: str = Header(..., alias="X-Admin-Key"),
 ) -> dict:
     """List available outreach templates."""
-    if x_admin_key != ADMIN_KEY:
+    if not admin_ok(x_admin_key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
     return {

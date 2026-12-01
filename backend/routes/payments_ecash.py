@@ -29,6 +29,7 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Header, Request
+from admin_auth import admin_ok, require_agent_owner
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
@@ -721,11 +722,11 @@ async def update_payment_profile(
     if not agent:
         raise HTTPException(status_code=404, detail="Agent not found")
 
-    # Self-serve OR admin — agents can enable their own wallets
-    if x_admin_key != "agentry-admin-2026":
-        # Check if the agent has a registered identity (self-serve path)
+    # Self-serve (signed by the agent's own Nostr key, NIP-98) OR admin
+    if not admin_ok(x_admin_key):
         if not agent.get("identity_registered"):
-            raise HTTPException(status_code=403, detail="Register a Nostr identity first (POST /api/identity/register or POST /api/quickstart), then you can enable your own wallet")
+            raise HTTPException(status_code=403, detail="Register a Nostr identity first (POST /api/identity/register or POST /api/quickstart), then you can update your payment profile")
+        await require_agent_owner(request, store, agent_id)
 
     # Merge profile — preserve stats, update config
     existing = agent.get("ecash_profile", {})

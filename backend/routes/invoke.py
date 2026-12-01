@@ -21,13 +21,14 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, HTTPException, Header, Query, Request
+from admin_auth import admin_ok, require_agent_owner
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/invoke", tags=["invoke"])
 
-ADMIN_KEY = os.getenv("ADMIN_KEY", "agentry-admin-2026")
+# Admin key comes from the environment via admin_auth.admin_ok
 PLATFORM_FEE_PERCENT = 5  # 10% platform fee on paid invocations
 
 
@@ -36,7 +37,7 @@ PLATFORM_FEE_PERCENT = 5  # 10% platform fee on paid invocations
 # ---------------------------------------------------------------------------
 
 def _check_admin(key: str) -> None:
-    if key != ADMIN_KEY:
+    if not admin_ok(key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
 
@@ -237,12 +238,16 @@ async def register_capability_schema(
     agent_id: str,
     body: CapabilitySchemaRequest,
     request: Request,
-    x_admin_key: str = Header(..., alias="X-Admin-Key"),
+    x_admin_key: str | None = Header(None, alias="X-Admin-Key"),
 ) -> dict[str, Any]:
-    """Register or update a capability schema for an agent. Requires admin key."""
-    _check_admin(x_admin_key)
+    """Register or update a capability schema for an agent.
 
+    Authorized by the agent's own Nostr key (NIP-98 Authorization header)
+    or by the platform admin key.
+    """
     store = request.app.state.store
+    if not admin_ok(x_admin_key):
+        await require_agent_owner(request, store, agent_id)
 
     # Validate agent exists
     agent = store.get_agent(agent_id)

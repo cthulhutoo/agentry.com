@@ -22,13 +22,14 @@ import httpx
 import secp256k1
 from cryptography.fernet import Fernet
 from fastapi import APIRouter, HTTPException, Header, Request
+from admin_auth import admin_ok, require_agent_owner
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/provisioning", tags=["provisioning"])
 
-ADMIN_KEY = "agentry-admin-2026"
+# Admin key comes from the environment via admin_auth.admin_ok
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +104,7 @@ def _get_store(request: Request):
 
 def _require_admin(x_admin_key: str):
     """Validate the admin key."""
-    if x_admin_key != ADMIN_KEY:
+    if not admin_ok(x_admin_key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
 

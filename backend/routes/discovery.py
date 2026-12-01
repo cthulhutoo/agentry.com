@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException, Request
+from admin_auth import admin_ok, require_agent_owner
 from pydantic import BaseModel
 
 from discovery_pipeline import run_discovery_pipeline, _load_discovery_log
@@ -26,14 +27,14 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/admin/discovery", tags=["discovery"])
 
-ADMIN_KEY = os.getenv("ADMIN_KEY", "agentry-admin-2026")
+# Admin key comes from the environment via admin_auth.admin_ok
 
 # Track if a pipeline is currently running
 _running = False
 
 
 def _check_admin(key: str) -> None:
-    if key != ADMIN_KEY:
+    if not admin_ok(key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
 

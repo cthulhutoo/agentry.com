@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Request, Depends, HTTPException, Query
+from admin_auth import admin_ok, require_agent_owner
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
@@ -204,7 +205,7 @@ class AnalyticsMiddleware(BaseHTTPMiddleware):
 def _require_admin(request: Request):
     """Check admin key."""
     admin_key = request.headers.get("X-Admin-Key", "")
-    if admin_key != "agentry-admin-2026":
+    if not admin_ok(admin_key):
         raise HTTPException(status_code=403, detail="Admin key required")
 
 

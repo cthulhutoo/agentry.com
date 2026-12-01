@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from admin_auth import admin_ok
 from pydantic import BaseModel
 
 from registry_engine import discover_agent_card, build_trust_signals, run_discovery_cycle
@@ -248,7 +249,7 @@ async def claim_agent(request: Request, body: ClaimRequest) -> dict[str, Any]:
 async def send_outreach(request: Request, body: OutreachRequest) -> dict[str, Any]:
     """Admin endpoint to send trust score outreach to a specific agent contact."""
     admin_key = request.headers.get("X-Admin-Key", "")
-    if admin_key != os.getenv("ADMIN_API_KEY", "agentry-admin-2026"):
+    if not admin_ok(admin_key):
         raise HTTPException(status_code=403, detail="Unauthorized")
 
     store = _get_store(request)

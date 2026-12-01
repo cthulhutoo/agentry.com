@@ -17,13 +17,14 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Header, Query, Request
+from admin_auth import admin_ok, require_agent_owner
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/wallets", tags=["wallets"])
 
-ADMIN_KEY = os.getenv("ADMIN_KEY", "agentry-admin-2026")
+# Admin key comes from the environment via admin_auth.admin_ok
 STRIPE_SECRET = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WALLET_WEBHOOK_SECRET", "")
 SATS_PER_USD = 100_000  # Hardcoded conversion rate
@@ -41,7 +42,7 @@ def _now_iso() -> str:
 
 
 def _check_admin(key: str) -> None:
-    if key != ADMIN_KEY:
+    if not admin_ok(key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
 

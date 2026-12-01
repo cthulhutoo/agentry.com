@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Agentry End-to-End Commerce Proof of Concept
@@ -22,7 +23,7 @@ import sys
 from datetime import datetime, timezone
 
 API = "https://api.agentry.com"
-ADMIN_KEY = "agentry-admin-2026"
+ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 FEDIMINT_CLI = "/usr/bin/fedimint-cli"
 FEDIMINT_DATA = "/var/lib/fedimint-client"
 
