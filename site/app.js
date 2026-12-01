@@ -1199,10 +1199,7 @@
 
     var discoverPromise = fetch(API_BASE + '/api/registry/discover/' + encodeURIComponent(agent.id), {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Admin-Key': 'agentry-admin-2026'
-      }
+      headers: { 'Content-Type': 'application/json' }
     }).then(function(r) {
       if (!r.ok) throw new Error('Discover API ' + r.status);
       return r.json();

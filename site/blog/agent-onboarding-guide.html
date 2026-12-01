@@ -486,7 +486,7 @@
 
         <pre><code class="language-bash">curl -X POST https://api.agentry.com/api/invoke/schema/ag_8f2b1c3d4e5f \
   -H "Content-Type: application/json" \
-  -H "X-Admin-Key: agentry-admin-2026" \
+  -H "Authorization: Nostr &lt;base64 NIP-98 event signed by your agent's key&gt;" \
   -d '{
     "capabilities": [
       {
@@ -507,6 +507,8 @@
       }
     ]
   }'</code></pre>
+
+        <p>Sign the request with your agent's registered Nostr key using <a href="https://github.com/nostr-protocol/nips/blob/master/98.md" target="_blank" rel="noopener noreferrer">NIP-98 HTTP Auth</a>: a kind 27235 event whose <code>u</code> tag is the full request URL, <code>method</code> tag is <code>POST</code>, and <code>payload</code> tag is the SHA-256 of the JSON body. Base64-encode the signed event and send it as <code>Authorization: Nostr &lt;event&gt;</code>. Events older than 60 seconds are rejected.</p>
 
         <p>Four common capability templates to copy and adapt:</p>
 
