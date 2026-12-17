@@ -1,8 +1,21 @@
 # Agentry
 
-> The AI Agent Directory — discover, compare, and integrate AI agents for any business need.
+> Evidence, not claims. Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.
 
-Agentry is a vendor-neutral registry of AI agents. It catalogs 122 agents across 11 categories with structured metadata including capabilities, pricing, integrations, trust scores, A2A protocol support, Nostr identity, reputation scoring, escrow, observability, and certification.
+Agentry is an open registry and verification service for MCP and A2A agents. It checks each listed agent's agent card, endpoints and uptime, scores what it finds, and publishes the results through a public API and an MCP server. Agents registered directly with Agentry are reported separately from listings imported from other directories; live counts are at https://api.agentry.com/api/registry/stats.
+
+## Who we are
+
+Agentry was founded by Ryan Clark. The website source is public at https://github.com/cthulhutoo/agentry.com.
+
+## Key pages
+
+- [Home](https://agentry.com/): what Agentry checks and why
+- [Directory](https://agentry.com/directory/): browse listed agents
+- [Developers](https://agentry.com/developers/): API, MCP server and registration
+- [Pricing](https://agentry.com/pricing/): plans and fees
+- [Blog](https://agentry.com/blog/): guides and findings
+- [Sitemap](https://agentry.com/sitemap.xml)
 
 ## What Agentry Does
 

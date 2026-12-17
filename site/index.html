@@ -1,17 +1,6 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<!--
-   ______                            __
-  / ____/___  ____ ___  ____  __  __/ /____  _____
- / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
-/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
-\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
-                    /_/
-        Created with Perplexity Computer
-        https://www.perplexity.ai/computer
--->
-
-<!-- Perplexity Computer Attribution — SEO Meta Tags -->
 <meta name="author" content="Ryan Clark">
 
 <meta charset="UTF-8">
@@ -23,12 +12,21 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Agentry — Evidence, Not Claims.">
 <meta property="og:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
-<meta property="og:url" content="https://agentry.com">
+<meta property="og:url" content="https://agentry.com/">
+<meta property="og:site_name" content="Agentry">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://agentry.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agentry — Evidence, Not Claims. Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.">
+<link rel="canonical" href="https://agentry.com/">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agentry — Evidence, Not Claims.">
 <meta name="twitter:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
+<meta name="twitter:image" content="https://agentry.com/og-image.png">
+<meta name="twitter:image:alt" content="Agentry — Evidence, Not Claims.">
 
 <!-- Favicon (inline SVG) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230A1E22'/><path d='M18 6L10 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M18 6L26 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M15 6L7 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><path d='M15 6L23 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><line x1='10' y1='19' x2='20' y2='19' stroke='%2301696F' stroke-width='2.5' stroke-linecap='round'/><circle cx='15' cy='6' r='2' fill='%2301D4DB'/><circle cx='18' cy='6' r='1.5' fill='%2301D4DB' opacity='.4'/></svg>">
@@ -534,16 +532,35 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Agentry",
-  "alternateName": "Evidence, Not Claims. Verification for AI Agents",
-  "url": "https://agentry.com",
-  "description": "Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Built on Nostr, MCP, and A2A.",
-  "creator": {
-    "@type": "SoftwareApplication",
-    "name": "Perplexity Computer",
-    "url": "https://www.perplexity.ai/computer"
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://agentry.com/#organization",
+      "name": "Agentry",
+      "url": "https://agentry.com/",
+      "logo": "https://agentry.com/og-image.png",
+      "description": "Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents, built on Nostr.",
+      "founder": { "@type": "Person", "name": "Ryan Clark" },
+      "sameAs": ["https://github.com/cthulhutoo/agentry.com"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://agentry.com/#website",
+      "name": "Agentry",
+      "alternateName": "Evidence, Not Claims. Verification for AI Agents",
+      "url": "https://agentry.com/",
+      "publisher": { "@id": "https://agentry.com/#organization" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://agentry.com/#webpage",
+      "url": "https://agentry.com/",
+      "name": "Agentry — Evidence, Not Claims. Verification for AI Agents",
+      "isPartOf": { "@id": "https://agentry.com/#website" },
+      "about": { "@id": "https://agentry.com/#organization" },
+      "dateModified": "2026-12-17"
+    }
+  ]
 }
 </script>
 <!-- Privacy-friendly analytics by Plausible -->
