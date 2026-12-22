@@ -119,6 +119,9 @@ test('directory includes later pages and avoids false no-match results after an 
   };
   const window = { addEventListener() {}, matchMedia: () => ({matches:false}) };
   const records = Array.from({length: 1001}, (_, k) => ({id:'record-' + k, name:'Catalog entry'}));
+  // Two separate services in the first API page can have the same legacy ID.
+  Object.assign(records[15], {id:'shared-id', url:'https://one.invalid/'});
+  Object.assign(records[25], {id:'shared-id', url:'https://two.invalid/'});
   Object.assign(records[1000], {nip05:'publisher@example.invalid', npub:'npub1mock', url:'https://publisher.invalid/'});
   const offsets = [];
   let offline = true;
@@ -152,6 +155,11 @@ test('directory includes later pages and avoids false no-match results after an 
     assert.equal(grid.childElementCount, 1);
     assert.match(grid.children[0].innerHTML, /record-1000/);
   }
+  search(' SHARED-ID ');
+  assert.equal(grid.childElementCount, 2);
+  assert.match(nodes['directory-status'].textContent, /share this ID/);
+  assert.match(grid.children[0].innerHTML, /one.invalid/);
+  assert.match(grid.children[1].innerHTML, /two.invalid/);
   search('absent');
   assert.equal(nodes['empty-state'].style.display, 'block');
 });

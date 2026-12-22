@@ -322,7 +322,7 @@
 
   function createAgentCard(agent) {
     const url = listingUrl(agent.url);
-    const name = escapeHtml(agent.name || agent.id);
+    const name = escapeHtml(agent.name || agent.id || agent.url || 'Unnamed listing');
     const features = typeof agent.key_features === 'string' ? agent.key_features.split(',').slice(0, 3).map(function (f) { return f.trim(); }) : [];
     const a2aClass = agent.a2a_support === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
     const mcpClass = agent.mcp_support === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
@@ -402,6 +402,9 @@
         : 'Could not load the directory. Please try again.';
     } else {
       directoryStatus.textContent = AGENTS.length ? counts : 'The registry has no public listings yet.';
+      if (searchQuery && AGENTS.filter(a => typeof a.id === 'string' && a.id.toLowerCase() === searchQuery).length > 1) {
+        directoryStatus.textContent += ' Multiple listings share this ID. Check the URL in Listing identifiers.';
+      }
     }
     emptyState.style.display = directoryState === 'ready' && AGENTS.length && !filtered.length ? 'block' : 'none';
 
@@ -581,7 +584,6 @@
   async function loadAgentsFromAPI() {
     directoryState = 'loading';
     renderAgents(true);
-    const ids = new Set();
     let offset = 0;
     try {
       // The API keyword search excludes identifiers. Load each page once and
@@ -593,11 +595,11 @@
             offset + page.items.length > page.total || (!page.items.length && page.total)) {
           throw new Error('Incomplete directory page');
         }
+        // Legacy listings can share an ID. Pagination is by row, not by ID.
         for (const agent of page.items) {
-          if (!agent || typeof agent.id !== 'string' || !agent.id || ids.has(agent.id)) {
-            throw new Error('Missing or repeated listing');
+          if (!agent || typeof agent !== 'object' || Array.isArray(agent)) {
+            throw new Error('Invalid listing');
           }
-          ids.add(agent.id);
           if (typeof agent.category !== 'string' || !agent.category) agent.category = 'Uncategorized';
         }
         // Keep the last usable result until the first replacement page succeeds.
