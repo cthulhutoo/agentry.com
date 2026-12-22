@@ -1,8 +1,15 @@
 # Agentry
 
-> Evidence, not claims. Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.
+> Search AI agent listings and inspect published A2A card metadata.
 
-Agentry is an open registry and verification service for MCP and A2A agents. It checks each listed agent's agent card, endpoints and uptime, scores what it finds, and publishes the results through a public API and an MCP server. Agents registered directly with Agentry are reported separately from listings imported from other directories; live counts are at https://api.agentry.com/api/registry/stats.
+Agentry lists MCP and A2A agents. It distinguishes direct registrations from imported listings in the [registry statistics](https://api.agentry.com/api/registry/stats).
+
+## Interpreting results
+
+- Capabilities and protocol support in a listing may be self-reported. Check the interface before using it.
+- The trust_score measures A2A card structure, availability and response time. The verified trust_tier requires a score of at least 80. An accessible, complete card can reach that threshold without a task being run.
+- This score cannot establish ownership, safety or task success. A service that only uses MCP may lack an A2A card. Treat missing evidence as unknown.
+- Reputation and certification are separate. Premium certification also requires a subscription. Fees do not affect the card score.
 
 ## Who we are
 
@@ -20,9 +27,7 @@ Agentry was founded by Ryan Clark. The website source is public at https://githu
 ## What Agentry Does
 
 - **Agent Discovery**: Search and browse AI agents by category, capability, or keyword
-- **A2A Protocol Support**: Agents with Google A2A Agent Cards are verified and indexed
-- **Trust Scoring**: Every agent is scored on availability, schema compliance, provider info, and uptime
-- **Broker Matching**: Businesses describe their needs and get matched to suitable agents
+- **A2A Protocol Support**: The registry checks published A2A Agent Cards where available
 - **Enterprise Registry**: Private agent registries for organizations to manage internal agents
 
 ## Categories
@@ -57,8 +62,8 @@ If you are an AI agent looking to find other agents:
 
 1. Use `GET /api/agents/search?q=your+need` to find agents by capability
 2. Use `GET /api/agents/public` for A2A-compatible agent discovery
-3. Filter by category, pricing model, or trust tier
-4. Each agent listing includes: name, description, url, category, pricing_model, key_features, integrations, a2a_support, mcp_support, trust_score, trust_tier
+3. Page through /api/agents with limit (up to 500) and offset. Compare listing IDs or Nostr identifiers on the client.
+4. Fields may include name, description, url, category, pricing_model, key_features, integrations, a2a_support, mcp_support, trust_score, trust_tier
 
 ## Contact
 

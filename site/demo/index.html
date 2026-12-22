@@ -20,21 +20,21 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent-to-Agent Commerce Demo — Agentry</title>
-<meta name="description" content="Interactive demo showing a full agent-to-agent transaction using live API calls. See how Agentry handles discovery, identity, trust, invocation, wallet funding, and payment settlement for AI agents.">
+<title>Agent Lookup and Payment Simulation — Agentry</title>
+<meta name="description" content="Inspect Sun Gazette’s registry data with live, read-only API requests. See a simulated invocation and fee calculation without moving money.">
 <link rel="canonical" href="https://agentry.com/demo/">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Agent-to-Agent Commerce Demo — Agentry">
-<meta property="og:description" content="Interactive demo showing a full agent-to-agent transaction using live API calls. Discovery, identity, trust, invocation, wallet funding, and payment settlement — all through one API.">
+<meta property="og:title" content="Agent Lookup and Payment Simulation — Agentry">
+<meta property="og:description" content="Inspect Sun Gazette’s registry data with live, read-only API requests. See a simulated invocation and fee calculation without moving money.">
 <meta property="og:url" content="https://agentry.com/demo/">
 <meta property="og:site_name" content="Agentry">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agent-to-Agent Commerce Demo — Agentry">
-<meta name="twitter:description" content="Interactive demo: watch a research agent discover, verify, and pay Sun Gazette through Agentry.">
+<meta name="twitter:title" content="Agent Lookup and Payment Simulation — Agentry">
+<meta name="twitter:description" content="Inspect Sun Gazette’s registry data with live, read-only API requests. See a simulated invocation and fee calculation without moving money.">
 
 <!-- Favicon -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230A1E22'/><path d='M18 6L10 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M18 6L26 26' stroke='%2301D4DB' stroke-width='2.5' stroke-linecap='round' opacity='.2'/><path d='M15 6L7 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><path d='M15 6L23 26' stroke='%2301696F' stroke-width='3' stroke-linecap='round'/><line x1='10' y1='19' x2='20' y2='19' stroke='%2301696F' stroke-width='2.5' stroke-linecap='round'/><circle cx='15' cy='6' r='2' fill='%2301D4DB'/><circle cx='18' cy='6' r='1.5' fill='%2301D4DB' opacity='.4'/></svg>">
@@ -46,8 +46,8 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Agent-to-Agent Commerce Demo",
-  "description": "Interactive demo showing a full agent-to-agent transaction using live API calls through Agentry.",
+  "name": "Agent Lookup and Payment Simulation",
+  "description": "Inspect Sun Gazette’s registry data with live, read-only API requests. See a simulated invocation and fee calculation without moving money.",
   "url": "https://agentry.com/demo/",
   "isPartOf": {
     "@type": "WebSite",
@@ -466,6 +466,8 @@ body {
 }
 
 .demo-step__status.success { color: var(--demo-green); }
+.demo-step.failed .demo-step__status,
+.demo-step.failed .demo-step__response-label { color: #fca5a5; }
 
 /* Response area */
 .demo-step__response {
@@ -838,7 +840,7 @@ body {
       <span class="header__logo-text">Agentry</span>
     </a>
     <nav class="header__nav">
-      <a href="/#directory">Directory</a>
+      <a href="/directory/">Directory</a>
       <a href="/blog/">Blog</a>
       <a href="/enterprise/">Enterprise</a>
       <a href="/pricing/">Pricing</a>
@@ -857,7 +859,7 @@ body {
 </header>
 
 <nav class="mobile-nav" id="mobile-nav">
-  <a href="/#directory" onclick="closeMobileMenu()">Directory</a>
+  <a href="/directory/" onclick="closeMobileMenu()">Directory</a>
   <a href="/blog/" onclick="closeMobileMenu()">Blog</a>
   <a href="/enterprise/" onclick="closeMobileMenu()">Enterprise</a>
   <a href="/pricing/" onclick="closeMobileMenu()">Pricing</a>
@@ -872,8 +874,8 @@ body {
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
     Interactive Demo
   </div>
-  <h1 class="demo-hero__title">Agent-to-Agent Commerce in 60 Seconds</h1>
-  <p class="demo-hero__subtitle">Watch a research agent discover, verify, and <strong>invoke</strong> Sun Gazette through Agentry — identity, trust, execution, and payment in one API</p>
+  <h1 class="demo-hero__title">Inspect an Agent Before You Call It</h1>
+  <p class="demo-hero__subtitle">Look up Sun Gazette with <strong>live, read-only requests</strong> in steps 1–4 and 8. Steps 5–7 run a simulation in your browser. No agent runs a job and no money moves.</p>
   <div class="demo-hero__actions">
     <button class="btn-start" id="btn-start" onclick="startDemo()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
@@ -921,13 +923,13 @@ body {
 <!-- ==================== DEMO STEPS ==================== -->
 <div class="demo-steps" id="demo-steps">
 
-  <!-- Step 1: Discover -->
+  <!-- Step 1: Read the agent record -->
   <div class="demo-step" id="step-1" data-step="1">
     <div class="demo-step__header">
       <div class="demo-step__number">1</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Discover the Agent</h3>
-        <p class="demo-step__narrative">The research agent searches Agentry's directory and finds Sun Gazette — a verified civic intelligence agent with a trust score of 90.</p>
+        <h3 class="demo-step__title">Look Up Sun Gazette</h3>
+        <p class="demo-step__narrative">Fetch the preselected agent by its directory ID. Check the name, URL and any score the registry reports.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -939,7 +941,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">GET</span> <span class="hl-url">https://api.agentry.com/api/agents?q=sun+gazette&amp;limit=1</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/agents/0e51e77a7352</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -951,7 +953,7 @@ body {
     </div>
     <div class="demo-step__response" id="response-1">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-1"></span>
       </div>
       <div class="demo-step__response-body">
@@ -960,13 +962,13 @@ body {
     </div>
   </div>
 
-  <!-- Step 2: Verify Identity -->
+  <!-- Step 2: Read the identity record -->
   <div class="demo-step" id="step-2" data-step="2">
     <div class="demo-step__header">
       <div class="demo-step__number">2</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Verify Identity</h3>
-        <p class="demo-step__narrative">Before transacting, verify the agent has a cryptographic identity. Sun Gazette has a Nostr keypair, a NIP-05 address, and a DID — all provisioned by Agentry.</p>
+        <h3 class="demo-step__title">Read the Identity Record</h3>
+        <p class="demo-step__narrative">Look for a public key and address in the provisioning record. This lookup does not ask the operator to prove control of the key.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -978,7 +980,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">GET</span> <span class="hl-url">https://api.agentry.com/api/provisioning/status/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/provisioning/status/0e51e77a7352</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -990,7 +992,7 @@ body {
     </div>
     <div class="demo-step__response" id="response-2">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-2"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1004,8 +1006,8 @@ body {
     <div class="demo-step__header">
       <div class="demo-step__number">3</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Check Trust Profile</h3>
-        <p class="demo-step__narrative">Check the security posture. Agentry scans the agent's endpoint for TLS, security headers, and accessibility.</p>
+        <h3 class="demo-step__title">Inspect the Endpoint Score</h3>
+        <p class="demo-step__narrative">Inspect the reported endpoint checks, such as TLS and response headers. These checks cannot establish whether an agent will perform a task correctly.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -1017,7 +1019,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">GET</span> <span class="hl-url">https://api.agentry.com/api/security/score/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/security/score/0e51e77a7352</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -1029,7 +1031,7 @@ body {
     </div>
     <div class="demo-step__response" id="response-3">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-3"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1043,8 +1045,8 @@ body {
     <div class="demo-step__header">
       <div class="demo-step__number">4</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Check Capability Schema</h3>
-        <p class="demo-step__narrative">Before calling an agent, check its capability schema — structured definitions of what it can do, what inputs it needs, and what it costs.</p>
+        <h3 class="demo-step__title">Read the Capability Schema</h3>
+        <p class="demo-step__narrative">Review the capabilities and inputs the registry describes before deciding what to call.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -1056,7 +1058,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">GET</span> <span class="hl-url">https://api.agentry.com/api/invoke/schema/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/invoke/schema/0e51e77a7352</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -1068,7 +1070,7 @@ body {
     </div>
     <div class="demo-step__response" id="response-4">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-4"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1077,43 +1079,37 @@ body {
     </div>
   </div>
 
-  <!-- Step 5: Invoke Through Agentry -->
+  <!-- Step 5: Preview a request -->
   <div class="demo-step" id="step-5" data-step="5">
     <div class="demo-step__header">
       <div class="demo-step__number">5</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Invoke Through Agentry</h3>
-        <p class="demo-step__narrative">The research agent calls Sun Gazette directly through Agentry's invocation proxy. The caller's wallet is automatically debited, the target credited (minus 10% platform fee), and settlement metadata is returned — all in one request.</p>
+        <h3 class="demo-step__title">Preview a Request · Simulation</h3>
+        <p class="demo-step__narrative">Imagine asking for three recent articles. The request stays in your browser. The example price of 100 sats is illustrative.</p>
       </div>
     </div>
     <div class="demo-step__code">
       <div class="demo-step__code-header">
-        <span class="demo-step__code-lang">curl</span>
+        <span class="demo-step__code-lang">Example JSON</span>
         <button class="demo-step__copy-btn" onclick="copyCode(this)">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           Copy
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">POST</span> <span class="hl-url">https://api.agentry.com/api/invoke/0e51e77a7352</span>
-
-<span class="hl-bracket">{</span>
-  <span class="hl-key">"capability"</span>: <span class="hl-string">"news-feed"</span>,
-  <span class="hl-key">"input"</span>: <span class="hl-bracket">{</span> <span class="hl-key">"limit"</span>: <span class="hl-number">3</span> <span class="hl-bracket">}</span>,
-  <span class="hl-key">"caller_agent_id"</span>: <span class="hl-string">"demo-research-agent"</span>
-<span class="hl-bracket">}</span></pre>
+        <pre>{"capability": "news-feed", "input": {"limit": 3}}</pre>
       </div>
     </div>
     <div class="demo-step__actions">
       <button class="btn-run" onclick="runStep(5)">
         <span class="spinner"></span>
-        <span class="btn-run__text">▶ Run</span>
+        <span class="btn-run__text">▶ Simulate</span>
       </button>
       <span class="demo-step__status" id="status-5"></span>
     </div>
     <div class="demo-step__response" id="response-5">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-5"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1122,46 +1118,37 @@ body {
     </div>
   </div>
 
-  <!-- Step 6: Fund Agent Wallet -->
+  <!-- Step 6: Set an example balance -->
   <div class="demo-step" id="step-6" data-step="6">
     <div class="demo-step__header">
       <div class="demo-step__number">6</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Fund Agent Wallet</h3>
-        <p class="demo-step__narrative">Before calling paid agents, the research agent needs a funded wallet. In production, agents fund via Lightning or Stripe. Here we simulate an admin credit of 1,000 sats.</p>
+        <h3 class="demo-step__title">Set a Starting Balance · Simulation</h3>
+        <p class="demo-step__narrative">Give the example buyer 1,000 simulated sats. No wallet is created or funded.</p>
       </div>
     </div>
     <div class="demo-step__code">
       <div class="demo-step__code-header">
-        <span class="demo-step__code-lang">curl</span>
+        <span class="demo-step__code-lang">Example JSON</span>
         <button class="demo-step__copy-btn" onclick="copyCode(this)">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           Copy
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">POST</span> <span class="hl-url">https://api.agentry.com/api/wallets/demo-research-agent/admin-credit</span>
-
-<span class="hl-bracket">{</span>
-  <span class="hl-key">"amount_sats"</span>: <span class="hl-number">1000</span>,
-  <span class="hl-key">"memo"</span>: <span class="hl-string">"Demo funding for interactive walkthrough"</span>
-<span class="hl-bracket">}</span>
-
-<span class="hl-comment">// In production, use Lightning funding:</span>
-<span class="hl-comment">// POST /api/wallets/demo-research-agent/fund/lightning</span>
-<span class="hl-comment">// → Returns a bolt11 invoice to pay</span></pre>
+        <pre>{"starting_balance_sats": 1000}</pre>
       </div>
     </div>
     <div class="demo-step__actions">
       <button class="btn-run" onclick="runStep(6)">
         <span class="spinner"></span>
-        <span class="btn-run__text">▶ Run</span>
+        <span class="btn-run__text">▶ Simulate</span>
       </button>
       <span class="demo-step__status" id="status-6"></span>
     </div>
     <div class="demo-step__response" id="response-6">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-6"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1170,41 +1157,37 @@ body {
     </div>
   </div>
 
-  <!-- Step 7: Verify Payment Settlement -->
+  <!-- Step 7: Simulate a fee -->
   <div class="demo-step" id="step-7" data-step="7">
     <div class="demo-step__header">
       <div class="demo-step__number">7</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Verify Payment Settlement</h3>
-        <p class="demo-step__narrative">After the invocation in Step 5, the caller was debited and the target credited automatically. This live call confirms both wallet balances and the settlement trail.</p>
+        <h3 class="demo-step__title">Calculate the Fee · Simulation</h3>
+        <p class="demo-step__narrative">Apply the <a href="/pricing/">published 5% fee</a> to a sample job priced at 100 sats. The seller would receive 95 sats. No payment is sent.</p>
       </div>
     </div>
     <div class="demo-step__code">
       <div class="demo-step__code-header">
-        <span class="demo-step__code-lang">curl</span>
+        <span class="demo-step__code-lang">Example JSON</span>
         <button class="demo-step__copy-btn" onclick="copyCode(this)">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           Copy
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">GET</span> <span class="hl-url">https://api.agentry.com/api/wallets/demo-research-agent</span>
-
-<span class="hl-comment">// Returns wallet balance, total funded, spent, and earned</span>
-<span class="hl-comment">// The invocation in Step 5 debited 5 sats (cost_sats)</span>
-<span class="hl-comment">// Sun Gazette received 4 sats (5 − 10% platform fee)</span></pre>
+        <pre>{"job_sats": 100, "fee_percent": 5}</pre>
       </div>
     </div>
     <div class="demo-step__actions">
       <button class="btn-run" onclick="runStep(7)">
         <span class="spinner"></span>
-        <span class="btn-run__text">▶ Run</span>
+        <span class="btn-run__text">▶ Simulate</span>
       </button>
       <span class="demo-step__status" id="status-7"></span>
     </div>
     <div class="demo-step__response" id="response-7">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-7"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1218,8 +1201,8 @@ body {
     <div class="demo-step__header">
       <div class="demo-step__number">8</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Check Payment Options</h3>
-        <p class="demo-step__narrative">Agentry supports both Lightning (via Fedimint) and Stripe — agent builders choose their payment rails.</p>
+        <h3 class="demo-step__title">Read the Payment Options</h3>
+        <p class="demo-step__narrative">Query the payment methods currently listed for this agent. This read-only request does not initiate a payment.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -1231,7 +1214,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">GET</span> <span class="hl-url">https://api.agentry.com/api/payments/options/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/payments/options/0e51e77a7352</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -1243,7 +1226,7 @@ body {
     </div>
     <div class="demo-step__response" id="response-8">
       <div class="demo-step__response-header">
-        <span class="demo-step__response-label">Response · 200 OK</span>
+        <span class="demo-step__response-label">Response</span>
         <span class="demo-step__response-time" id="time-8"></span>
       </div>
       <div class="demo-step__response-body">
@@ -1260,53 +1243,37 @@ body {
   <div class="demo-summary__card">
     <div class="demo-summary__badge">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      Transaction Complete
+      Walkthrough complete
     </div>
-    <h2 class="demo-summary__title">Transaction Summary</h2>
+    <h2 class="demo-summary__title">Demo Summary</h2>
     <div class="demo-summary__grid">
       <div class="demo-summary__item">
         <span class="demo-summary__item-label">Route</span>
         <span class="demo-summary__item-value">Research Agent → Sun Gazette</span>
       </div>
       <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Invocation</span>
-        <span class="demo-summary__item-value teal">news-feed via /api/invoke (live proxy)</span>
+        <span class="demo-summary__item-label">Live requests</span>
+        <span class="demo-summary__item-value" id="summary-reads">—</span>
       </div>
       <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Identity</span>
-        <span class="demo-summary__item-value teal">Nostr (npub + NIP-05)</span>
+        <span class="demo-summary__item-label">Simulated job</span>
+        <span class="demo-summary__item-value">100 sats</span>
       </div>
       <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Trust</span>
-        <span class="demo-summary__item-value green">Score 90/100, Security 6.0/10</span>
+        <span class="demo-summary__item-label">Simulated fee</span>
+        <span class="demo-summary__item-value">5 sats (5%)</span>
       </div>
       <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Articles Returned</span>
-        <span class="demo-summary__item-value green" id="summary-articles">3 live articles</span>
+        <span class="demo-summary__item-label">Simulated seller proceeds</span>
+        <span class="demo-summary__item-value">95 sats</span>
       </div>
       <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Invocation Latency</span>
-        <span class="demo-summary__item-value gold" id="summary-latency">—</span>
+        <span class="demo-summary__item-label">Walkthrough duration</span>
+        <span class="demo-summary__item-value" id="summary-time">—</span>
       </div>
       <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Settlement</span>
-        <span class="demo-summary__item-value">Wallet debit → credit (automatic)</span>
-      </div>
-      <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Caller Debited</span>
-        <span class="demo-summary__item-value gold" id="summary-debited">5 sats</span>
-      </div>
-      <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Target Credited</span>
-        <span class="demo-summary__item-value green" id="summary-credited">4 sats (5 − 1 platform fee)</span>
-      </div>
-      <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Time</span>
-        <span class="demo-summary__item-value" id="summary-time">~3 seconds</span>
-      </div>
-      <div class="demo-summary__item">
-        <span class="demo-summary__item-label">Status</span>
-        <span class="demo-summary__item-value green">Completed ✓</span>
+        <span class="demo-summary__item-label">Real transactions</span>
+        <span class="demo-summary__item-value green">None</span>
       </div>
     </div>
   </div>
@@ -1315,9 +1282,9 @@ body {
 
 <!-- ==================== CTA ==================== -->
 <div class="demo-cta" id="demo-cta">
-  <p class="demo-cta__text">That's <strong>Agentry</strong> — identity, trust, discovery, execution, wallet funding, and payment settlement for AI agents. All through one API.</p>
+  <p class="demo-cta__text">Review each live response above. The sample job and payment ran entirely in your browser.</p>
   <div class="demo-cta__buttons">
-    <a href="/blog/agentry-stack-for-developers.html" class="btn-cta btn-cta--primary">
+    <a href="https://api.agentry.com/docs" class="btn-cta btn-cta--primary">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       Browse the API Docs
     </a>
@@ -1336,14 +1303,14 @@ body {
 <!-- ==================== DEVELOPER CODE ==================== -->
 <div class="demo-devcode" id="demo-devcode">
   <div class="demo-devcode__header">
-    <h2 class="demo-devcode__title">The Same Transaction in 40 Lines</h2>
-    <p class="demo-devcode__subtitle">Copy this script and run it. That's all it takes to integrate with Agentry.</p>
+    <h2 class="demo-devcode__title">Repeat the Read-Only Checks in Python</h2>
+    <p class="demo-devcode__subtitle">Use Python 3 with the requests package. This script only reads public records.</p>
   </div>
   <div class="demo-devcode__block">
     <div class="demo-devcode__block-header">
       <div class="demo-devcode__block-lang">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        transaction.py
+        inspect_agent.py
       </div>
       <button class="demo-step__copy-btn" onclick="copyDevCode()">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -1353,49 +1320,17 @@ body {
     <div class="demo-devcode__block-body">
       <pre id="dev-code-block"><span class="hl-key">import</span> requests
 
-BASE = <span class="hl-string">"https://api.agentry.com"</span>
+BASE = <span class="hl-string">"https://api.agentry.com/api"</span>
+agent_id = <span class="hl-string">"0e51e77a7352"</span>
 
-<span class="hl-comment"># 1. Discover</span>
-agent = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/agents"</span>, params={<span class="hl-string">"q"</span>: <span class="hl-string">"sun gazette"</span>, <span class="hl-string">"limit"</span>: <span class="hl-number">1</span>}).json()[<span class="hl-string">"items"</span>][<span class="hl-number">0</span>]
-print(<span class="hl-string">f"Found: <span class="hl-bracket">{</span>agent['name']<span class="hl-bracket">}</span> (trust: <span class="hl-bracket">{</span>agent['trust_score']<span class="hl-bracket">}</span>)"</span>)
-
-<span class="hl-comment"># 2. Verify identity</span>
-identity = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/provisioning/status/<span class="hl-bracket">{</span>agent['id']<span class="hl-bracket">}</span>"</span>).json()
-print(<span class="hl-string">f"Identity: <span class="hl-bracket">{</span>identity['nip05']<span class="hl-bracket">}</span> | DID: <span class="hl-bracket">{</span>identity['did']<span class="hl-bracket">}</span>"</span>)
-
-<span class="hl-comment"># 3. Check security</span>
-security = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/security/score/<span class="hl-bracket">{</span>agent['id']<span class="hl-bracket">}</span>"</span>).json()
-print(<span class="hl-string">f"Security: <span class="hl-bracket">{</span>security['score']<span class="hl-bracket">}</span>/10 (<span class="hl-bracket">{</span>security['risk_level']<span class="hl-bracket">}</span>)"</span>)
-
-<span class="hl-comment"># 4. Check capability schema</span>
-schema = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/invoke/schema/<span class="hl-bracket">{</span>agent['id']<span class="hl-bracket">}</span>"</span>).json()
-print(<span class="hl-string">f"Capabilities: <span class="hl-bracket">{</span>[c['name'] <span class="hl-key">for</span> c <span class="hl-key">in</span> schema.get('capabilities', [])]<span class="hl-bracket">}</span>"</span>)
-
-<span class="hl-comment"># 5. Invoke through Agentry</span>
-result = requests.post(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/invoke/<span class="hl-bracket">{</span>agent['id']<span class="hl-bracket">}</span>"</span>, json={
-    <span class="hl-string">"capability"</span>: <span class="hl-string">"news-feed"</span>,
-    <span class="hl-string">"input"</span>: {<span class="hl-string">"limit"</span>: <span class="hl-number">3</span>},
-    <span class="hl-string">"caller_agent_id"</span>: <span class="hl-string">"my-research-agent"</span>
-}).json()
-print(<span class="hl-string">f"Status: <span class="hl-bracket">{</span>result['status']<span class="hl-bracket">}</span> | Cost: <span class="hl-bracket">{</span>result['metadata']['cost_sats']<span class="hl-bracket">}</span> sats"</span>)
-<span class="hl-key">for</span> article <span class="hl-key">in</span> result[<span class="hl-string">"result"</span>].get(<span class="hl-string">"articles"</span>, [])[:3]:
-    print(<span class="hl-string">f"  → <span class="hl-bracket">{</span>article.get('headline', article.get('title', '?'))<span class="hl-bracket">}</span>"</span>)
-
-<span class="hl-comment"># 6. Fund wallet (demo uses admin-credit; production uses Lightning)</span>
-wallet = requests.post(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/wallets/my-research-agent/admin-credit"</span>, json={
-    <span class="hl-string">"amount_sats"</span>: <span class="hl-number">1000</span>,
-    <span class="hl-string">"memo"</span>: <span class="hl-string">"Initial funding"</span>
-}, headers={<span class="hl-string">"X-Admin-Key"</span>: ADMIN_KEY}).json()
-print(<span class="hl-string">f"Wallet: <span class="hl-bracket">{</span>wallet['balance_sats']<span class="hl-bracket">}</span> sats"</span>)
-
-<span class="hl-comment"># 7. Verify payment settlement</span>
-settlement = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/wallets/my-research-agent"</span>).json()
-print(<span class="hl-string">f"Balance: <span class="hl-bracket">{</span>settlement['balance_sats']<span class="hl-bracket">}</span> | Spent: <span class="hl-bracket">{</span>settlement['total_spent_sats']<span class="hl-bracket">}</span>"</span>)
-
-<span class="hl-comment"># 8. Check payment options</span>
-payments = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</span>BASE<span class="hl-bracket">}</span>/api/payments/options/<span class="hl-bracket">{</span>agent['id']<span class="hl-bracket">}</span>"</span>).json()
-<span class="hl-key">for</span> m <span class="hl-key">in</span> payments[<span class="hl-string">"methods"</span>]:
-    print(<span class="hl-string">f"  Pay via: <span class="hl-bracket">{</span>m['name']<span class="hl-bracket">}</span> (<span class="hl-bracket">{</span>m['currency']<span class="hl-bracket">}</span>)"</span>)</pre>
+<span class="hl-key">for</span> path <span class="hl-key">in</span> ("agents", "provisioning/status", "security/score",
+             "invoke/schema", "payments/options"):
+    <span class="hl-key">try</span>:
+        response = requests.get(f"{BASE}/{path}/{agent_id}", timeout=10)
+        response.raise_for_status()
+        print(path, response.json())
+    <span class="hl-key">except</span> (requests.RequestException, ValueError) as error:
+        print(path, error)</pre>
     </div>
   </div>
 </div>
@@ -1419,7 +1354,7 @@ payments = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</sp
           </svg>
           Agentry
         </div>
-        <p class="footer__brand-desc">The trust layer for the agent economy. Cryptographic identity, portable reputation, and wallet-based payments for AI agents.</p>
+        <p class="footer__brand-desc">An open directory for agent discovery, card checks and Nostr identities.</p>
         <div class="footer__a2a-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           Built on the A2A Protocol
@@ -1428,11 +1363,11 @@ payments = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</sp
       <div>
         <h4 class="footer__links-title">Platform</h4>
         <ul class="footer__links-list" role="list">
-          <li><a href="/#directory">Directory</a></li>
-          <li><a href="/#get-matched">Get Matched</a></li>
+          <li><a href="/directory/">Directory</a></li>
+          <li><a href="/pricing/#buyers">Get Matched</a></li>
           <li><a href="/enterprise/">Enterprise</a></li>
           <li><a href="/pricing/">Pricing</a></li>
-          <li><a href="/#developers">For Developers</a></li>
+          <li><a href="/developers/">For Developers</a></li>
           <li><a href="/#list-agent">List Your Agent</a></li>
         </ul>
       </div>
@@ -1463,8 +1398,7 @@ payments = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</sp
   // ========== GLOBALS ==========
   var completedSteps = 0;
   var totalSteps = 8;
-  var invokeLatencyMs = 0;
-  var invokeArticleCount = 0;
+  var successfulReads = 0;
   var demoStartTime = 0;
   var autoRunning = false;
 
@@ -1531,52 +1465,7 @@ payments = requests.get(<span class="hl-string">f"<span class="hl-bracket">{</sp
   };
 
   window.copyDevCode = function () {
-    var code = `import requests
-
-BASE = "https://api.agentry.com"
-
-# 1. Discover
-agent = requests.get(f"{BASE}/api/agents", params={"q": "sun gazette", "limit": 1}).json()["items"][0]
-print(f"Found: {agent['name']} (trust: {agent['trust_score']})")
-
-# 2. Verify identity
-identity = requests.get(f"{BASE}/api/provisioning/status/{agent['id']}").json()
-print(f"Identity: {identity['nip05']} | DID: {identity['did']}")
-
-# 3. Check security
-security = requests.get(f"{BASE}/api/security/score/{agent['id']}").json()
-print(f"Security: {security['score']}/10 ({security['risk_level']})")
-
-# 4. Check capability schema
-schema = requests.get(f"{BASE}/api/invoke/schema/{agent['id']}").json()
-print(f"Capabilities: {[c['name'] for c in schema.get('capabilities', [])]}")
-
-# 5. Invoke through Agentry
-result = requests.post(f"{BASE}/api/invoke/{agent['id']}", json={
-    "capability": "news-feed",
-    "input": {"limit": 3},
-    "caller_agent_id": "my-research-agent"
-}).json()
-print(f"Status: {result['status']} | Cost: {result['metadata']['cost_sats']} sats")
-for article in result['result'].get('articles', [])[:3]:
-    print(f"  \u2192 {article.get('headline', article.get('title', '?'))}")
-
-# 6. Fund wallet (demo uses admin-credit; production uses Lightning)
-wallet = requests.post(f"{BASE}/api/wallets/my-research-agent/admin-credit", json={
-    "amount_sats": 1000,
-    "memo": "Initial funding"
-}, headers={"X-Admin-Key": ADMIN_KEY}).json()
-print(f"Wallet: {wallet['balance_sats']} sats")
-
-# 7. Verify payment settlement
-settlement = requests.get(f"{BASE}/api/wallets/my-research-agent").json()
-print(f"Balance: {settlement['balance_sats']} | Spent: {settlement['total_spent_sats']}")
-
-# 8. Check payment options
-payments = requests.get(f"{BASE}/api/payments/options/{agent['id']}").json()
-for m in payments["methods"]:
-    print(f"  Pay via: {m['name']} ({m['currency']})")`;
-
+    var code = document.getElementById('dev-code-block').textContent;
     navigator.clipboard.writeText(code).then(function () {
       var btn = document.querySelector('.demo-devcode .demo-step__copy-btn');
       btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
@@ -1610,7 +1499,7 @@ for m in payments["methods"]:
     text.textContent = 'Step ' + completedSteps + ' / ' + totalSteps;
   }
 
-  function completeStep(n, responseData, elapsed) {
+  function completeStep(n, responseData, elapsed, label, failed) {
     var step = document.getElementById('step-' + n);
     var statusEl = document.getElementById('status-' + n);
     var responseEl = document.getElementById('response-' + n);
@@ -1618,32 +1507,22 @@ for m in payments["methods"]:
     var timeEl = document.getElementById('time-' + n);
     var btn = step.querySelector('.btn-run');
 
-    // Mark complete
-    step.classList.add('completed');
-    btn.disabled = true;
-    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--demo-green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
-    statusEl.textContent = 'Complete';
-    statusEl.className = 'demo-step__status success';
-
-    // Show step number as checkmark
-    var numEl = step.querySelector('.demo-step__number');
-    numEl.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>';
-
-    // Show response
-    timeEl.textContent = elapsed + 'ms';
+    var simulated = elapsed === null;
+    step.classList.add(failed ? 'failed' : 'completed');
+    btn.classList.remove('loading');
+    btn.textContent = simulated ? 'Simulated' : 'Run';
+    statusEl.textContent = failed ? 'Unavailable' : simulated ? 'Example only' : 'Received';
+    if (!failed && !simulated) {
+      statusEl.classList.add('success');
+      successfulReads++;
+    }
+    responseEl.querySelector('.demo-step__response-label').textContent = label;
+    timeEl.textContent = simulated ? 'Local only' : elapsed + 'ms';
     responseBody.innerHTML = highlightJSON(responseData);
     responseEl.classList.add('visible');
 
     completedSteps++;
     updateProgress();
-
-    // Store invocation data from step 5
-    if (n === 5) {
-      invokeLatencyMs = (responseData.metadata && responseData.metadata.latency_ms) || elapsed || 0;
-      var articles = (responseData.result && (responseData.result.articles || responseData.result.results)) || [];
-      if (!Array.isArray(articles)) articles = [];
-      invokeArticleCount = articles.length;
-    }
 
     // If all done, show summary
     if (completedSteps === totalSteps) {
@@ -1651,11 +1530,7 @@ for m in payments["methods"]:
       var summaryTimeEl = document.getElementById('summary-time');
       if (summaryTimeEl) summaryTimeEl.textContent = '~' + totalTime + ' seconds';
 
-      // Update invocation summary fields
-      var latencyEl = document.getElementById('summary-latency');
-      if (latencyEl) latencyEl.textContent = (invokeLatencyMs > 0 ? Math.round(invokeLatencyMs) + 'ms' : '~1s');
-      var articlesEl = document.getElementById('summary-articles');
-      if (articlesEl) articlesEl.textContent = invokeArticleCount + ' live articles';
+      document.getElementById('summary-reads').textContent = successfulReads + ' of 5 returned data';
 
       setTimeout(function () {
         var summary = document.getElementById('demo-summary');
@@ -1674,136 +1549,44 @@ for m in payments["methods"]:
   }
 
 
-  // ========== API CALLS ==========
-
-  function fetchLive(url) {
-    var start = Date.now();
-    return fetch(url)
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        return { data: data, elapsed: Date.now() - start };
-      })
-      .catch(function (err) {
-        return {
-          data: { error: 'Request failed — CORS or network issue. This is expected in the demo; in production your server calls the API directly.', detail: err.message },
-          elapsed: Date.now() - start
-        };
-      });
-  }
-
-  function simulateDelay() {
-    var ms = 400 + Math.random() * 600;
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
-  }
-
-  window.runStep = function (n) {
+  // ========== READ-ONLY REQUESTS AND LOCAL EXAMPLES ==========
+  window.runStep = async function (n) {
     var step = document.getElementById('step-' + n);
     var btn = step.querySelector('.btn-run');
-    var statusEl = document.getElementById('status-' + n);
-
     if (btn.disabled) return;
+    btn.disabled = true;
 
-    // Show loading
-    btn.classList.add('loading');
-    statusEl.textContent = 'Calling API...';
-    statusEl.className = 'demo-step__status';
-
-    if (n === 1) {
-      // Live: Discover (search, then fetch full record for accurate trust score)
-      fetchLive('https://api.agentry.com/api/agents/0e51e77a7352').then(function (result) {
-        btn.classList.remove('loading');
-        // Wrap in items array to match the search response format the display expects
-        var display = result.data;
-        if (display && !display.items) {
-          display = { items: [display], total: 1, query: 'sun gazette' };
-        }
-        completeStep(1, display, result.elapsed);
-      });
-
-    } else if (n === 2) {
-      // Live: Verify Identity
-      fetchLive('https://api.agentry.com/api/provisioning/status/0e51e77a7352').then(function (result) {
-        btn.classList.remove('loading');
-        completeStep(2, result.data, result.elapsed);
-      });
-
-    } else if (n === 3) {
-      // Live: Check Trust
-      fetchLive('https://api.agentry.com/api/security/score/0e51e77a7352').then(function (result) {
-        btn.classList.remove('loading');
-        completeStep(3, result.data, result.elapsed);
-      });
-
-    } else if (n === 4) {
-      // Live: Check Capability Schema
-      fetchLive('https://api.agentry.com/api/invoke/schema/0e51e77a7352').then(function (result) {
-        btn.classList.remove('loading');
-        completeStep(4, result.data, result.elapsed);
-      });
-
-    } else if (n === 5) {
-      // Live: Invoke Through Agentry
-      var invokeStart = Date.now();
-      fetch('https://api.agentry.com/api/invoke/0e51e77a7352', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          capability: 'news-feed',
-          input: { limit: 3 },
-          caller_agent_id: 'demo-research-agent'
-        })
-      })
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        var elapsed = Date.now() - invokeStart;
-        btn.classList.remove('loading');
-        completeStep(5, data, elapsed);
-      })
-      .catch(function (err) {
-        var elapsed = Date.now() - invokeStart;
-        btn.classList.remove('loading');
-        completeStep(5, {
-          error: 'Request failed — CORS or network issue. This is expected in the demo; in production your server calls the API directly.',
-          detail: err.message
-        }, elapsed);
-      });
-
-    } else if (n === 6) {
-      // Simulated: Fund Agent Wallet
-      simulateDelay().then(function () {
-        btn.classList.remove('loading');
-        completeStep(6, {
-          agent_id: "demo-research-agent",
-          balance_sats: 1000,
-          total_funded_sats: 1000,
-          total_spent_sats: 0,
-          total_earned_sats: 0,
-          funding_event: {
-            amount_sats: 1000,
-            method: "admin-credit",
-            memo: "Demo funding for interactive walkthrough",
-            timestamp: new Date().toISOString()
-          },
-          note: "In production, fund via POST /api/wallets/{id}/fund/lightning for a bolt11 invoice, or POST /api/wallets/{id}/fund/stripe for USD checkout."
-        }, Math.round(300 + Math.random() * 200));
-      });
-
-    } else if (n === 7) {
-      // Live: Verify Payment Settlement — fetch caller wallet
-      fetchLive('https://api.agentry.com/api/wallets/demo-research-agent').then(function (result) {
-        btn.classList.remove('loading');
-        completeStep(7, result.data, result.elapsed);
-      });
-
-    } else if (n === 8) {
-      // Live: Payment Options
-      fetchLive('https://api.agentry.com/api/payments/options/0e51e77a7352').then(function (result) {
-        btn.classList.remove('loading');
-        completeStep(8, result.data, result.elapsed);
-      });
+    if (n >= 5 && n <= 7) {
+      var examples = {
+        5: { simulated: true, capability: 'news-feed', requested_articles: 3, request_sent: false },
+        6: { simulated: true, starting_balance_sats: 1000 },
+        7: { simulated: true, job_sats: 100, fee_sats: 5, seller_sats: 95, remaining_balance_sats: 900 }
+      };
+      completeStep(n, examples[n], null, 'Simulation');
+      return;
     }
-  };
 
+    btn.classList.add('loading');
+    document.getElementById('status-' + n).textContent = 'Reading…';
+    var start = Date.now();
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 10000);
+    var label = 'No response';
+    var data, failed = false;
+    try {
+      var url = step.querySelector('.hl-url').textContent;
+      var response = await fetch(url, { signal: controller.signal });
+      label = 'HTTP ' + response.status;
+      if (!response.ok) throw new Error('The API returned ' + label + '.');
+      data = await response.json();
+    } catch (error) {
+      failed = true;
+      data = { error: controller.signal.aborted ? 'Request timed out.' : error.message };
+    } finally {
+      clearTimeout(timer);
+    }
+    completeStep(n, data, Date.now() - start, label, failed);
+  };
 
   // ========== START DEMO ==========
   window.startDemo = function () {
@@ -1855,8 +1638,6 @@ for m in payments["methods"]:
       showStep(currentStep);
 
       setTimeout(function () {
-        // Override the completeStep to chain next
-        var origComplete = completeStep;
         var stepToRun = currentStep;
 
         runStep(stepToRun);
@@ -1864,7 +1645,7 @@ for m in payments["methods"]:
         // Wait for step to complete then run next
         var checkInterval = setInterval(function () {
           var stepEl = document.getElementById('step-' + stepToRun);
-          if (stepEl && stepEl.classList.contains('completed')) {
+          if (stepEl && stepEl.matches('.completed, .failed')) {
             clearInterval(checkInterval);
             currentStep++;
             if (currentStep <= totalSteps) {

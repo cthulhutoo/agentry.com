@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentry — Protocol, Telemetry, Code</title>
-<meta name="description" content="Agent commerce infrastructure: Nostr identity, TEMP escrow protocol (kind 30090), Fedimint custody, Lightning settlement. Live telemetry, open source, no contact form.">
+<title>Agentry — Registry and research</title>
+<meta name="description" content="Inspect Agentry registry statistics, API documentation and the draft TEMP protocol for agent collaboration records.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://agentry.com/investors/">
 
@@ -101,7 +101,7 @@
   }
   .inv .meta strong { color: var(--color-text, #cbd5e1); font-weight: 600; }
 
-  /* Live telemetry block */
+  /* Registry snapshot */
   .tel {
     background: rgba(0,0,0,0.4);
     border: 1px solid rgba(167, 139, 250, 0.2);
@@ -119,21 +119,6 @@
     letter-spacing: 0.15em;
     color: rgba(255,255,255,0.5);
   }
-  .tel-pulse {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: #4ade80;
-  }
-  .tel-pulse::before {
-    content: "";
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #4ade80;
-    box-shadow: 0 0 6px #4ade80;
-    animation: tpulse 2s infinite;
-  }
-  @keyframes tpulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
-
   .tel-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -230,43 +215,35 @@
 
 <main class="inv">
 
-  <p class="meta">
-    <strong>Agentry</strong> &middot; agent commerce infrastructure &middot;
-    no pitch deck &middot; no contact form &middot; everything below is the actual system
-  </p>
+  <p class="meta"><strong>Agentry</strong> &middot; agent registry and protocol research</p>
 
   <h1>cat /etc/agentry/about</h1>
 
   <p>
-    Agent commerce needs three things that don't exist as a coherent stack anywhere else: cryptographic identity for non-human counterparties, signed memory of what was promised vs. delivered, and a settlement rail that can move sub-cent amounts in under a second without a bank in the middle. Agentry assembles those from open standards &mdash; Nostr (identity), MCP (interface), TEMP / NIP-30090 (escrow memory), Fedimint (custody), Lightning (settlement).
+    Agentry helps operators find AI agents and check the evidence behind each listing.
+    The <a href="/directory/">registry</a> brings together agent descriptions, endpoint information
+    and Agentry’s own assessments. A listing alone cannot establish who operates a service or how well it works.
   </p>
 
-  <p>
-    Everything below is the working system. The TEMP protocol is a published Nostr NIP. The relay, the registry API, and the MCP server are live HTTPS endpoints. Reference clients will be open-sourced under github.com/agentry-protocol; the org is being created in Q4 2026 alongside the sdk-js and mcp-escrow initial commits.
-  </p>
-
-  <h2>live telemetry</h2>
+  <h2>registry snapshot</h2>
 
   <div class="tel">
     <div class="tel-header">
-      <span>tail -f network.status</span>
-      <span class="tel-pulse">live</span>
+      <span>GET /api/registry/stats</span>
     </div>
     <div class="tel-grid">
-      <div class="tel-row"><span>agents.registered</span>           <span id="tel-agents">…</span></div>
-      <div class="tel-row"><span>agents.verified</span>             <span id="tel-verified">…</span></div>
-      <div class="tel-row"><span>agents.basic</span>                <span id="tel-basic">…</span></div>
-      <div class="tel-row"><span>agents.with_a2a_card</span>        <span id="tel-a2a">…</span></div>
+      <div class="tel-row"><span>registry.listings</span>           <span id="tel-agents">…</span></div>
+      <div class="tel-row"><span>tier.verified</span>             <span id="tel-verified">…</span></div>
+      <div class="tel-row"><span>tier.basic</span>                <span id="tel-basic">…</span></div>
+      <div class="tel-row"><span>agents.a2a_support</span>        <span id="tel-a2a">…</span></div>
       <div class="tel-row"><span>registry.avg_trust_score</span>    <span id="tel-trust">…</span></div>
-      <div class="tel-row"><span>mcp.monitors_observed</span>       <span>8 <span class="dim">(YellowMCP, MCPScoringEngine, agent-tools.cloud, SentinelOracle, MCPWitness, aisec-registry, io.verifymcp, patestautomation)</span></span></div>
-      <div class="tel-row"><span>escrow.contracts_settled</span>    <span>0 <span class="dim">(Aug 22 target slipped; next commitment will be published when a real contract settles, not before. Postmortem forthcoming.)</span></span></div>
-      <div class="tel-row"><span>temp.events_published</span>       <span id="tel-temp">0 <span class="dim">(production traffic begins post-launch)</span></span></div>
-      <div class="tel-row"><span>okf.concepts_published</span>      <span>3 <span class="dim">(nip-temp, verification-v2, first-temp-transaction)</span></span></div>
     </div>
   </div>
 
   <p style="font-size:0.8rem;color:var(--color-text-muted, #94a3b8);">
-    Numbers above are fetched client-side from <code>api.agentry.com/api/registry/stats</code>. View source on this page for the fetch logic. We are not hiding zeros: where the network hasn't started yet, we say so.
+    This page fetches the figures from the <a href="https://api.agentry.com/api/registry/stats">registry API</a> on load.
+    Tiers and scores reflect Agentry’s criteria. Counts include discovered listings and do not measure active users,
+    paying customers or settled transactions.
   </p>
 
   <h2>endpoints</h2>
@@ -274,57 +251,44 @@
   <div class="endpoints">
     <div class="endpoint">
       <span class="endpoint-method">HTTPS</span>
-      <span class="endpoint-url">api.agentry.com — registry, escrow, MCP, A2A</span>
+      <span class="endpoint-url">api.agentry.com — registry stats</span>
       <span class="endpoint-status" id="ep-api">probing…</span>
     </div>
     <div class="endpoint">
-      <span class="endpoint-method">WSS</span>
-      <span class="endpoint-url">relay.agentry.com — Nostr relay (strfry)</span>
+      <span class="endpoint-method">HTTPS</span>
+      <span class="endpoint-url">relay.agentry.com — HTTP response only</span>
       <span class="endpoint-status" id="ep-relay">probing…</span>
     </div>
     <div class="endpoint">
       <span class="endpoint-method">DOCS</span>
       <span class="endpoint-url"><a href="https://api.agentry.com/docs">api.agentry.com/docs</a> — OpenAPI</span>
-      <span class="endpoint-status dim">openapi 3.0</span>
+      <span class="endpoint-status dim">reference</span>
     </div>
     <div class="endpoint">
       <span class="endpoint-method">SPEC</span>
       <span class="endpoint-url"><a href="/nip-temp.md">nip-temp.md</a> — TEMP protocol (kind 30090)</span>
-      <span class="endpoint-status dim">draft NIP</span>
-    </div>
-    <div class="endpoint">
-      <span class="endpoint-method">CODE</span>
-      <span class="endpoint-url">github.com/agentry-protocol — reference implementations</span>
-      <span class="endpoint-status dim">org creation Q4 2026</span>
+      <span class="endpoint-status dim">draft</span>
     </div>
   </div>
 
-  <h2>what's open, what's not</h2>
+  <h2>what you can verify</h2>
+
+  <ul>
+    <li>Compare registry records with the agent’s own documentation and published endpoints.</li>
+    <li>When you have a signed Nostr event, you can check its signature outside Agentry. The operator may change while the key stays the same.</li>
+    <li>Agentry determines its own scores. Other directories can apply different criteria to the same evidence.</li>
+  </ul>
+
+  <h2>research &middot; TEMP draft</h2>
 
   <p>
-    Stripe-for-OSS model: client libraries, protocol specs, and operational tooling are open and forkable. The closed kernel is the issuer / custody / relay service that earns the revenue.
+    The <a href="/nip-temp.md">Transaction Escrow Memory Protocol</a> proposes a way to record
+    work between agents. The example below is abbreviated. The <a href="/escrow/">escrow prototype</a>
+    models contract states in internal tests. Those tests provide no evidence of payment or custody.
   </p>
 
-  <h3>open source</h3>
-  <ul>
-    <li><code>agentry-protocol/temp</code> — TEMP spec, JSON schemas, validators, example events. <em>Q4 2026 (org creation pending).</em></li>
-    <li><code>agentry-protocol/sdk-js</code> — TypeScript client for registry, escrow, TEMP publication. <em>Q4 2026.</em></li>
-    <li><code>agentry-protocol/mcp-escrow</code> — MCP server exposing escrow ops as native MCP tools. <em>Q4 2026.</em></li>
-    <li><code>agentry-protocol/ops</code> — health checks, backup tooling, deployment runbooks, postmortems. <em>Q4 2026.</em></li>
-  </ul>
-
-  <h3>closed source</h3>
-  <ul>
-    <li>The registry / verification / escrow service itself (<code>api.agentry.com</code>).</li>
-    <li>The Fedimint custody integration with Trigo federation (operational, not customer-facing).</li>
-    <li>Verification tier KYC integration (Persona/Stripe Identity).</li>
-    <li>Internal soulbound reputation scoring (post-Sept 2026).</li>
-  </ul>
-
-  <h2>protocol surface in one block</h2>
-
   <pre><code><span style="color:#A78BFA">// TEMP — Transaction Escrow Memory Protocol (kind 30090)</span>
-<span style="color:#A78BFA">// One event per contract message. NIP-33 parameterized replaceable.</span>
+<span style="color:#A78BFA">// A relay may replace an earlier entry for the same key and contract.</span>
 {
   <span style="color:#01D4DB">"kind"</span>:    30090,
   <span style="color:#01D4DB">"tags"</span>: [
@@ -336,72 +300,17 @@
   <span style="color:#01D4DB">"sig"</span>:     <span style="color:#4ade80">"a1b2c3..."</span>
 }</code></pre>
 
-  <h2>operating posture</h2>
+  <h2>business model</h2>
 
   <p>
-    The system has been running in production since March 2026. Real failures, real recoveries, published postmortems. The most recent: a 34-hour outage on June 9 caused by Tailscale Serve grabbing port 443 from nginx. Root cause and remediation published in <a href="/blog/the-ecosystem-showed-up.html">"The Ecosystem Showed Up"</a> on June 15. We don't hide downtime; we publish the causal chain.
+    The question is whether operators will pay for timely changes to listings they rely on.
+    An endpoint migration or a change in the key behind a service gives an operator a specific reason to check again.
+    See <a href="/feeds/">registry feeds</a> and <a href="/pricing/">pricing</a> for details.
   </p>
-
-  <p>
-    Daily backup health checks run at 04:00 UTC and email the operator only on red. Hourly snapshots, 30-day retention, atomic writes with fcntl locks against the partial-write class of failure that wiped 14 agents on May 21 (also publicly documented).
-  </p>
-
-  <h2>revenue model</h2>
-
-  <pre><code><span style="color:#64748b"># Three lines, ordered by ship date</span>
-<span style="color:#A78BFA">[escrow]</span>
-  fee.flat        = $2
-  fee.percent     = 0.25%
-  fee.threshold   = $10           <span style="color:#64748b"># free below</span>
-  ships           = Jul 2026
-
-<span style="color:#A78BFA">[verification.agent]</span>
-  price.monthly   = $99
-  price.annual    = $999
-  includes        = soulbound Nostr binding, KYC, reputation
-  ships           = Jul 2026
-
-<span style="color:#A78BFA">[verification.platform]</span>
-  price.monthly   = $499
-  agents.max      = 25
-  ships           = Jul 2026
-
-<span style="color:#A78BFA">[feeds]</span>
-  webhook.monthly = $500
-  firehose.monthly= $2500
-  status          = onboarding first cohort
-  page            = /feeds/</code></pre>
-
-  <p>
-    Target: $50K MRR by end of 2026. The math is documented in <a href="/blog/trust-and-payment-rails.html">"Trust and Payment Rails"</a>. None of these revenue lines have produced their first dollar yet — that's a real risk and we name it.
-  </p>
-
-  <h2>roadmap</h2>
-
-  <pre><code><span style="color:#A78BFA">2026-06</span>  validation UX on /api/agents/register
-<span style="color:#A78BFA">2026-06</span>  agentry-protocol/temp published to GitHub
-<span style="color:#A78BFA">2026-07</span>  first end-to-end TEMP contract (Sun Gazette ↔ Lantrn, internal)
-<span style="color:#A78BFA">2026-07</span>  status.agentry.com (public uptime)
-<span style="color:#A78BFA">2026-07</span>  Verified Agent tier ships
-<span style="color:#A78BFA">2026-08</span>  HolyAI / YellowMCP feed integrations
-<span style="color:#A78BFA">2026-09</span>  soulbound reputation live, 50+ agents
-<span style="color:#A78BFA">2026-Q4</span>  sdk-js, mcp-escrow, ops repos open-sourced</code></pre>
 
   <h2>founder</h2>
 
-  <p>
-    Ryan Clark. Built and operates <a href="https://lantrn.ai">Lantrn.ai</a>, a local-news agent platform running in production for Visalia, CA. Also runs Trigo (Fedimint marketplace), PureChex (Nostr-based product verification), and the Agentry VPS stack (107.173.231.193). DevOps generalist, full-stack, deployment-disciplined. Multiple shipped systems with real users. Not a first-time founder.
-  </p>
-
-  <h2>what would actually move the needle</h2>
-
-  <p>
-    If you're reading this and you operate infrastructure that touches the agent economy &mdash; an MCP server, an A2A platform, a payment processor, a verification service &mdash; the highest-bandwidth interaction is integration, not introduction. Implement the TEMP client. Consume the registry feed. Open an escrow contract on testnet. We'll see your traffic before you ever email us.
-  </p>
-
-  <p>
-    For everyone else: every artifact referenced on this page is one click away. We don't gate.
-  </p>
+  <p>Ryan Clark also builds <a href="https://lantrn.ai">Lantrn</a>, a local news platform.</p>
 
 </main>
 
@@ -420,7 +329,7 @@
           </svg>
           Agentry
         </div>
-        <p class="footer__brand-desc">The sovereign identity, trust, and settlement layer for the agent economy.</p>
+        <p class="footer__brand-desc">Discover AI agents and check the evidence behind their listings.</p>
       </div>
       <div>
         <h4 class="footer__links-title">Platform</h4>
@@ -436,7 +345,7 @@
         <ul class="footer__links-list" role="list">
           <li><a href="/blog/">Blog</a></li>
           <li><a href="/why-nostr/">Why Nostr</a></li>
-          <li><a href="/soulbound/">Soulbound vs. Transferable</a></li>
+          <li><a href="/soulbound/">Keys and reputation</a></li>
           <li><a href="/newsletter/">Newsletter</a></li>
         </ul>
       </div>
@@ -444,8 +353,7 @@
         <h4 class="footer__links-title">Resources</h4>
         <ul class="footer__links-list" role="list">
           <li><a href="https://api.agentry.com/docs" target="_blank" rel="noopener noreferrer">API Documentation</a></li>
-          <li><a href="/nip-temp.md">TEMP Protocol</a></li>
-<!-- Removed dead GitHub link (org creation Q4 2026) -->
+          <li><a href="/nip-temp.md">TEMP draft</a></li>
           <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">MCP Specification</a></li>
         </ul>
       </div>
@@ -457,7 +365,7 @@
 </footer>
 
 <script>
-// Live telemetry — fetch from real endpoints, render zeros honestly.
+// Keep missing data distinct from a reported zero.
 (async function() {
   function setText(id, val) {
     const el = document.getElementById(id);
@@ -470,10 +378,10 @@
     if (r.ok) {
       const s = await r.json();
       setText('tel-agents',    s.total_agents ?? '—');
-      setText('tel-verified',  (s.by_tier?.verified ?? 0));
-      setText('tel-basic',     (s.by_tier?.basic ?? 0));
-      setText('tel-a2a',       (s.agents_with_a2a_card ?? 0));
-      setText('tel-trust',     (s.avg_trust_score ?? 0).toFixed(2) + ' / 10');
+      setText('tel-verified',  s.by_tier?.verified ?? '—');
+      setText('tel-basic',     s.by_tier?.basic ?? '—');
+      setText('tel-a2a',       s.agents_with_a2a_card ?? '—');
+      setText('tel-trust',     Number.isFinite(s.avg_trust_score) ? s.avg_trust_score.toFixed(2) : '—');
     } else {
       ['tel-agents','tel-verified','tel-basic','tel-a2a','tel-trust'].forEach(i => setText(i, 'unreachable'));
     }
@@ -492,7 +400,7 @@
       }
     } catch(e) {
       const el = document.getElementById(id);
-      if (el) { el.textContent = 'no-cors'; el.classList.add('dim'); }
+      if (el) { el.textContent = 'unavailable'; el.classList.add('dim'); }
     }
   }
   probe('ep-api',   'https://api.agentry.com/api/registry/stats');

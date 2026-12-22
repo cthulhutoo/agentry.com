@@ -9,8 +9,9 @@
   var API_BASE = 'https://api.agentry.com';
 
   // ==================== STATE ====================
-  var AGENTS = window.AGENTS || []; // fallback to inline data if API fails
-  var AGENTS_CACHE = []; // cache for panel data-index lookups (Brave-safe)
+  const AGENTS = [];
+  let directoryState = 'loading';
+  let directoryTotal = 0;
   let currentCategory = 'all';
   let searchQuery = '';
   let visibleCount = 12;
@@ -25,6 +26,8 @@
   const showMoreWrapper = document.getElementById('show-more-wrapper');
   const showMoreBtn = document.getElementById('show-more-btn');
   const emptyState = document.getElementById('empty-state');
+  const directoryStatus = document.getElementById('directory-status');
+  const directoryRetry = document.getElementById('directory-retry');
   const brokerForm = document.getElementById('broker-form');
   const formSuccess = document.getElementById('form-success');
   const themeToggle = document.querySelector('[data-theme-toggle]');
@@ -216,30 +219,23 @@
   initHeroCanvas();
 
   // ==================== CATEGORY FILTERS ====================
-  function getCategories() {
-    const cats = new Set();
-    AGENTS.forEach(function (a) { cats.add(a.category); });
-    return Array.from(cats).sort();
-  }
-
   function buildCategoryPills() {
-    const cats = getCategories();
-    cats.forEach(function (cat) {
+    const categories = new Set(AGENTS.map(function (agent) { return agent.category; }));
+    categories.delete('all');
+    // Keep a selected filter available while a retry repopulates the list.
+    if (currentCategory !== 'all') categories.add(currentCategory);
+    categoryContainer.replaceChildren();
+    ['all'].concat(Array.from(categories).sort()).forEach(function (cat) {
       const btn = document.createElement('button');
       btn.className = 'category-pill';
       btn.setAttribute('data-category', cat);
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', 'false');
-      btn.textContent = cat;
+      btn.classList.toggle('active', cat === currentCategory);
+      btn.setAttribute('aria-pressed', String(cat === currentCategory));
+      btn.textContent = cat === 'all' ? 'All' : cat;
       btn.addEventListener('click', function () {
         setCategory(cat);
       });
       categoryContainer.appendChild(btn);
-    });
-
-    // Bind "All" button
-    categoryContainer.querySelector('[data-category="all"]').addEventListener('click', function () {
-      setCategory('all');
     });
   }
 
@@ -250,14 +246,14 @@
     categoryContainer.querySelectorAll('.category-pill').forEach(function (pill) {
       const isActive = pill.getAttribute('data-category') === cat;
       pill.classList.toggle('active', isActive);
-      pill.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      pill.setAttribute('aria-pressed', String(isActive));
     });
     renderAgents();
   }
 
   // ==================== SEARCH ====================
   let searchTimeout;
-  if (searchInput) {
+  if (searchInput && directoryStatus) {
     searchInput.addEventListener('input', function () {
       clearTimeout(searchTimeout);
       searchTimeout = setTimeout(function () {
@@ -272,12 +268,13 @@
   function getFilteredAgents() {
     return AGENTS.filter(function (agent) {
       const matchCategory = currentCategory === 'all' || agent.category === currentCategory;
-      const matchSearch = !searchQuery ||
-        agent.name.toLowerCase().includes(searchQuery) ||
-        agent.description.toLowerCase().includes(searchQuery) ||
-        agent.category.toLowerCase().includes(searchQuery) ||
-        (agent.key_features && agent.key_features.toLowerCase().includes(searchQuery));
-      return matchCategory && matchSearch;
+      if (!matchCategory || !searchQuery) return matchCategory;
+      return [
+        agent.name, agent.description, agent.category, agent.key_features, agent.integrations,
+        agent.id, agent.url, agent.nip05, agent.npub, agent.pubkey_hex, agent.pubkey, agent.did
+      ].some(function (value) {
+        return typeof value === 'string' && value.toLowerCase().includes(searchQuery);
+      });
     });
   }
 
@@ -304,53 +301,65 @@
   }
 
   function timeAgo(dateStr) {
-    if (!dateStr) return '';
+    if (typeof dateStr !== 'string' || !dateStr) return '';
     var diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
+    if (!Number.isFinite(diff)) return '';
     if (diff < 60) return 'just now';
     if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
     if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
     return Math.floor(diff / 86400) + 'd ago';
   }
 
-  function createAgentCard(agent, i) {
-    const features = agent.key_features ? agent.key_features.split(',').slice(0, 3).map(function (f) { return f.trim(); }) : [];
+  function listingUrl(value) {
+    try {
+      const url = new URL(value);
+      if ((url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password) {
+        return url.href;
+      }
+    } catch (_) { /* A listing can have an invalid URL. */ }
+    return '';
+  }
+
+  function createAgentCard(agent) {
+    const url = listingUrl(agent.url);
+    const name = escapeHtml(agent.name || agent.id);
+    const features = typeof agent.key_features === 'string' ? agent.key_features.split(',').slice(0, 3).map(function (f) { return f.trim(); }) : [];
     const a2aClass = agent.a2a_support === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
     const mcpClass = agent.mcp_support === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
     const a2aLabel = agent.a2a_support === 'Yes' ? 'A2A' : agent.a2a_support === 'No' ? 'No A2A' : 'A2A ?';
     const mcpLabel = agent.mcp_support === 'Yes' ? 'MCP' : agent.mcp_support === 'No' ? 'No MCP' : 'MCP ?';
 
-    // Trust data
-    var tier = agent.trust_tier || 'unverified';
-    var score = agent.trust_score;
-    var hasScore = score !== null && score !== undefined;
-    var scoreDisplay = hasScore ? Math.round(score) : '—';
-    var barClass = getTrustBarClass(score);
-    var barWidth = hasScore ? Math.max(4, score) : 0;
-    var lastChecked = agent.last_card_check ? timeAgo(agent.last_card_check) : '';
+    const score = agent.trust_score;
+    const hasScore = Number.isFinite(score) && score >= 0 && score <= 100;
+    const lastChecked = timeAgo(agent.last_card_check);
+    const details = [
+      ['Agent ID', agent.id], ['URL', agent.url], ['NIP-05', agent.nip05],
+      ['Public key (hex)', agent.pubkey_hex || agent.pubkey], ['npub', agent.npub], ['DID', agent.did]
+    ].filter(function (field) {
+      return typeof field[1] === 'string' && field[1];
+    }).map(function (field) {
+      return '<dt>' + field[0] + '</dt><dd>' + escapeHtml(field[1]) + '</dd>';
+    }).join('');
 
     const card = document.createElement('div');
     card.className = 'agent-card';
-    card.style.cursor = 'pointer';
     card.innerHTML =
       '<div class="agent-card__header">' +
-        '<a href="' + escapeHtml(agent.url) + '" target="_blank" rel="noopener noreferrer" class="agent-card__name">' + escapeHtml(agent.name) + '</a>' +
+        (url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="agent-card__name">' + name + '</a>'
+             : '<span class="agent-card__name">' + name + '</span>') +
         '<span class="agent-card__category">' + escapeHtml(agent.category) + '</span>' +
       '</div>' +
       '<p class="agent-card__desc">' + escapeHtml(agent.description) + '</p>' +
       '<div class="agent-card__trust">' +
-        '<span class="agent-card__trust-tier agent-card__trust-tier--' + tier + '">' +
-          getTrustTierIcon(tier) +
-          getTrustTierLabel(tier) +
-        '</span>' +
+        '<span class="agent-card__trust-tier agent-card__trust-tier--unverified">A2A card score</span>' +
         (hasScore ? '<span class="agent-card__trust-score">' +
-          scoreDisplay +
-          '<span class="agent-card__trust-bar"><span class="agent-card__trust-bar-fill agent-card__trust-bar-fill--' + barClass + '" style="width:' + barWidth + '%"></span></span>' +
-        '</span>' : '') +
+          Math.round(score) + ' / 100' +
+          '<span class="agent-card__trust-bar"><span class="agent-card__trust-bar-fill agent-card__trust-bar-fill--' + getTrustBarClass(score) + '" style="width:' + score + '%"></span></span>' +
+        '</span>' : '<span class="agent-card__trust-score">No score</span>') +
       '</div>' +
       '<div class="agent-card__pricing">' +
-        '<span class="agent-card__pricing-model">' + escapeHtml(agent.pricing_model) + '</span>' +
-        '<span>&middot;</span>' +
-        '<span>' + escapeHtml(agent.starting_price) + '</span>' +
+        '<span class="agent-card__pricing-model">' + escapeHtml(agent.pricing_model || 'Pricing unknown') + '</span>' +
+        (agent.starting_price ? '<span>&middot;</span><span>' + escapeHtml(agent.starting_price) + '</span>' : '') +
       '</div>' +
       (features.length > 0
         ? '<div class="agent-card__features">' +
@@ -367,59 +376,40 @@
           mcpLabel +
         '</span>' +
       '</div>' +
-      '<div class="agent-card__security" id="card-security-' + escapeHtml(agent.id) + '"></div>' +
-      (lastChecked ? '<div class="agent-card__checked">Checked ' + lastChecked + '</div>' : '');
-
-    // Async-fetch security score for the card badge
-    (function(agentId) {
-      fetch('https://api.agentry.com/api/security/score/' + encodeURIComponent(agentId))
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(data) {
-          if (!data || !data.score) return;
-          var el = document.getElementById('card-security-' + agentId);
-          if (!el) return;
-          var cls = data.score >= 8 ? 'low' : data.score >= 5 ? 'moderate' : 'high';
-          el.innerHTML = '<span class="security-badge security-badge--' + cls + '">' +
-            '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' +
-            data.risk_level + ' ' + data.score.toFixed(1) +
-          '</span>';
-        })
-        .catch(function() {});
-    })(agent.id);
-    card.setAttribute('data-agent-idx', String(i !== undefined ? i : -1));
-    card.addEventListener('click', function(e) {
-      // Don't trigger if they clicked the agent name link
-      if (e.target.closest('a')) return;
-      e.stopPropagation();
-      var idx = parseInt(this.getAttribute('data-agent-idx'), 10);
-      openAgentPanel(idx >= 0 && AGENTS_CACHE[idx] ? AGENTS_CACHE[idx] : agent);
-    });
+      (lastChecked ? '<div class="agent-card__checked">Card checked ' + lastChecked + '</div>' : '') +
+      '<details class="agent-card__details"><summary>Listing identifiers</summary><dl>' + details + '</dl></details>';
     return card;
   }
 
   function escapeHtml(str) {
-    if (!str) return '';
+    if (typeof str !== 'string') return '';
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function renderAgents() {
+  function renderAgents(append = false) {
     const filtered = getFilteredAgents();
-    const toShow = filtered.slice(0, visibleCount);
+    const shown = Math.min(filtered.length, visibleCount);
+    const counts = 'Showing ' + shown + ' of ' + filtered.length +
+      (filtered.length === 1 ? ' matching listing.' : ' matching listings.');
+    const progress = AGENTS.length + ' of ' + directoryTotal + ' listings loaded.';
 
-    agentGrid.innerHTML = '';
-
-    if (filtered.length === 0 && (searchQuery || currentCategory !== 'all')) {
-      emptyState.style.display = 'block';
-      showMoreWrapper.style.display = 'none';
-      return;
+    directoryRetry.hidden = directoryState !== 'error';
+    if (directoryState === 'loading') {
+      directoryStatus.textContent = AGENTS.length ? 'Loading directory… ' + progress : 'Loading directory…';
+    } else if (directoryState === 'error') {
+      directoryStatus.textContent = AGENTS.length
+        ? 'Partial results. ' + progress + ' Some matches may be missing.'
+        : 'Could not load the directory. Please try again.';
+    } else {
+      directoryStatus.textContent = AGENTS.length ? counts : 'The registry has no public listings yet.';
     }
+    emptyState.style.display = directoryState === 'ready' && AGENTS.length && !filtered.length ? 'block' : 'none';
 
-    emptyState.style.display = 'none';
-
-    AGENTS_CACHE = toShow;
-    toShow.forEach(function (agent, i) {
-      const card = createAgentCard(agent, i);
-      card.style.transitionDelay = (i * 40) + 'ms';
+    // Keep expanded identifiers and keyboard focus intact as more pages arrive.
+    if (!append) agentGrid.replaceChildren();
+    filtered.slice(agentGrid.childElementCount, shown).forEach(function (agent, i) {
+      const card = createAgentCard(agent);
+      card.style.transitionDelay = (Math.min(i, 11) * 40) + 'ms';
       agentGrid.appendChild(card);
       // Trigger staggered reveal
       requestAnimationFrame(function () {
@@ -437,10 +427,10 @@
     }
   }
 
-  if (showMoreBtn) {
+  if (showMoreBtn && directoryStatus) {
     showMoreBtn.addEventListener('click', function () {
       visibleCount += 12;
-      renderAgents();
+      renderAgents(true);
     });
   }
 
@@ -574,33 +564,55 @@
   }
 
   // ==================== LOAD AGENTS FROM API ====================
-  function loadAgentsFromAPI() {
-    // Show loading state
-    if (agentGrid) agentGrid.innerHTML = '<div class="loading-state" style="grid-column:1/-1;text-align:center;padding:3rem;"><p style="opacity:0.6;">Loading agents&hellip;</p></div>';
-
-    fetch(API_BASE + '/api/agents?limit=500')
-      .then(function (res) {
-        if (!res.ok) throw new Error('API error');
-        return res.json();
-      })
-      .then(function (data) {
-        if (data.items && data.items.length > 0) {
-          AGENTS = data.items;
-        }
-        initDirectory();
-      })
-      .catch(function () {
-        // API unreachable — fall back to inline data
-        console.warn('API unreachable, using embedded agent data.');
-        AGENTS = window.AGENTS || [];
-        initDirectory();
+  async function fetchDirectoryPage(offset) {
+    const controller = new AbortController();
+    const timeout = setTimeout(function () { controller.abort(); }, 15000);
+    try {
+      const response = await fetch(API_BASE + '/api/agents?limit=500&offset=' + offset, {
+        signal: controller.signal
       });
+      if (!response.ok) throw new Error('Directory request failed');
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
-  function initDirectory() {
-    buildCategoryPills();
-    renderAgents();
-    initScrollReveal();
+  async function loadAgentsFromAPI() {
+    directoryState = 'loading';
+    renderAgents(true);
+    const ids = new Set();
+    let offset = 0;
+    try {
+      // The API keyword search excludes identifiers. Load each page once and
+      // filter locally, with the same query and category throughout a retry.
+      do {
+        const page = await fetchDirectoryPage(offset);
+        if (!Array.isArray(page.items) || !Number.isSafeInteger(page.total) ||
+            (page.offset !== undefined && page.offset !== offset) ||
+            offset + page.items.length > page.total || (!page.items.length && page.total)) {
+          throw new Error('Incomplete directory page');
+        }
+        for (const agent of page.items) {
+          if (!agent || typeof agent.id !== 'string' || !agent.id || ids.has(agent.id)) {
+            throw new Error('Missing or repeated listing');
+          }
+          ids.add(agent.id);
+          if (typeof agent.category !== 'string' || !agent.category) agent.category = 'Uncategorized';
+        }
+        // Keep the last usable result until the first replacement page succeeds.
+        if (offset === 0) AGENTS.length = 0;
+        directoryTotal = page.total;
+        AGENTS.push(...page.items);
+        buildCategoryPills();
+        if (AGENTS.length === directoryTotal) directoryState = 'ready';
+        renderAgents(offset > 0);
+        offset += page.items.length;
+      } while (offset < directoryTotal);
+    } catch (_) {
+      directoryState = 'error';
+      renderAgents(true);
+    }
   }
 
   // ==================== LOAD REGISTRY STATS ====================
@@ -634,14 +646,13 @@
   // Only run the directory data fetch on pages that actually have the directory DOM.
   // (Homepage was migrated to /directory/ in June 2026 — keeps fetches off pages
   //  that don't need them.)
-  if (agentGrid && categoryContainer) {
+  initScrollReveal();
+  if (agentGrid && categoryContainer && directoryStatus && directoryRetry) {
+    directoryRetry.addEventListener('click', loadAgentsFromAPI);
     loadAgentsFromAPI();
   } else {
-    // Still init scroll reveals on pages without the directory
-    // so .reveal elements (escrow band, platform features, etc.) animate in.
-    initScrollReveal();
+    loadRegistryStats();
   }
-  loadRegistryStats();
 
 
   // ==================== AGENT DETAIL PANEL ====================

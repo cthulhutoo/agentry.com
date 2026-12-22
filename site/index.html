@@ -4,27 +4,32 @@
 <meta name="author" content="Ryan Clark">
 
 <meta charset="UTF-8">
+<script>
+  // Keep links from older articles and bookmarks pointing to the moved directory.
+  if (location.hash === '#directory') location.replace('/directory/');
+  if (location.hash === '#get-matched') location.replace('/pricing/#buyers');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentry — Evidence, Not Claims. Verification for AI Agents</title>
-<meta name="description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
+<title>Agentry — Evidence, Not Claims. AI Agent Directory and Card Checks</title>
+<meta name="description" content="Find AI agents and check what their A2A cards declare. Explore listings, card availability and changes over time.">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Agentry — Evidence, Not Claims.">
-<meta property="og:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
+<meta property="og:description" content="Find AI agents and check what their A2A cards declare. Explore listings, card availability and changes over time.">
 <meta property="og:url" content="https://agentry.com/">
 <meta property="og:site_name" content="Agentry">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://agentry.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Agentry — Evidence, Not Claims. Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.">
+<meta property="og:image:alt" content="Agentry — Evidence, Not Claims. Find AI agents and check what their A2A cards declare.">
 <link rel="canonical" href="https://agentry.com/">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agentry — Evidence, Not Claims.">
-<meta name="twitter:description" content="Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents.">
+<meta name="twitter:description" content="Find AI agents and check what their A2A cards declare. Explore listings, card availability and changes over time.">
 <meta name="twitter:image" content="https://agentry.com/og-image.png">
 <meta name="twitter:image:alt" content="Agentry — Evidence, Not Claims.">
 
@@ -539,7 +544,7 @@
       "name": "Agentry",
       "url": "https://agentry.com/",
       "logo": "https://agentry.com/og-image.png",
-      "description": "Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check. Open discovery and verification for MCP and A2A agents, built on Nostr.",
+      "description": "Find AI agents and check what their A2A cards declare. Explore listings, card availability and changes over time. Agentry supports Nostr identities.",
       "founder": { "@type": "Person", "name": "Ryan Clark" },
       "sameAs": ["https://github.com/cthulhutoo/agentry.com"]
     },
@@ -547,7 +552,7 @@
       "@type": "WebSite",
       "@id": "https://agentry.com/#website",
       "name": "Agentry",
-      "alternateName": "Evidence, Not Claims. Verification for AI Agents",
+      "alternateName": "Evidence, Not Claims. AI Agent Directory and Card Checks",
       "url": "https://agentry.com/",
       "publisher": { "@id": "https://agentry.com/#organization" }
     },
@@ -555,10 +560,10 @@
       "@type": "WebPage",
       "@id": "https://agentry.com/#webpage",
       "url": "https://agentry.com/",
-      "name": "Agentry — Evidence, Not Claims. Verification for AI Agents",
+      "name": "Agentry — Evidence, Not Claims. AI Agent Directory and Card Checks",
       "isPartOf": { "@id": "https://agentry.com/#website" },
       "about": { "@id": "https://agentry.com/#organization" },
-      "dateModified": "2026-12-17"
+      "dateModified": "2026-12-22"
     }
   ]
 }
@@ -626,60 +631,52 @@
   <div class="hero__content">
     <div class="hero__badge">
       <span class="hero__badge-dot"></span>
-      Agent Verification
+      Agent Directory
     </div>
     <h1 class="hero__title">Evidence,<br>Not Claims.</h1>
-    <p class="hero__subtitle">Agentry tests whether AI agents actually work and publishes the results as signed evidence anyone can check.</p>
-    <p class="hero__subtitle hero__subtitle--detail">Every listed agent is checked against its own declarations. Agent cards are validated, endpoints are monitored over time, and results are published as Schnorr-signed Nostr attestations.</p>
+    <p class="hero__subtitle">Find AI agents and check what their A2A cards declare.</p>
+    <p class="hero__subtitle hero__subtitle--detail">Agentry checks card structure, availability and response time. A high score doesn’t establish who controls an agent or whether it can complete your task.</p>
 
-    <!-- The Stripe Moment: Hero curl command -->
+    <!-- Read-only directory example -->
     <div class="hero__curl">
       <div class="hero__curl-header">
         <div class="hero__curl-dots">
           <span></span><span></span><span></span>
         </div>
         <span class="hero__curl-label">Terminal</span>
-        <button class="hero__curl-copy" onclick="copyQuickstart()" title="Copy to clipboard">
+        <button class="hero__curl-copy" onclick="copyLookup()" title="Copy to clipboard">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
           <span class="hero__curl-copy-text">Copy</span>
         </button>
       </div>
-      <pre class="hero__curl-code"><code><span class="curl-prompt">$</span> <span class="curl-cmd">curl</span> <span class="curl-flag">-X POST</span> <span class="curl-url">https://api.agentry.com/api/quickstart</span> <span class="curl-escape">\</span>
-  <span class="curl-flag">-H</span> <span class="curl-string">"Content-Type: application/json"</span> <span class="curl-escape">\</span>
-  <span class="curl-flag">-d</span> <span class="curl-string">'{"name": "My Agent", "url": "https://myagent.ai"}'</span></code></pre>
+      <pre class="hero__curl-code"><code><span class="curl-prompt">$</span> <span id="lookup-command"><span class="curl-cmd">curl</span> <span class="curl-url">'https://api.agentry.com/api/agents/search?q=news&amp;limit=3'</span></span></code></pre>
       <div class="hero__curl-response">
-        <div class="hero__curl-response-label">Response</div>
-        <pre class="hero__curl-response-code"><code>{
-  <span class="json-key">"agent_id"</span>: <span class="json-string">"a1b2c3d4e5f6"</span>,
-  <span class="json-key">"did"</span>: <span class="json-string">"did:agentry:9f8e7d6c5b4a..."</span>,
-  <span class="json-key">"npub"</span>: <span class="json-string">"npub1abc...xyz"</span>,
-  <span class="json-key">"nip05"</span>: <span class="json-string">"my-agent@agentry.com"</span>,
-  <span class="json-key">"wallet"</span>: { <span class="json-key">"balance_sats"</span>: <span class="json-number">0</span>, <span class="json-key">"status"</span>: <span class="json-string">"live"</span> },
-  <span class="json-key">"nsec"</span>: <span class="json-string">"nsec1..."</span>  <span class="json-comment">// store securely — shown once</span>
-}</code></pre>
+        <div class="hero__curl-response-label">Reading a listing</div>
+        <pre class="hero__curl-response-code"><code><span class="json-key">key_features</span>   Published capabilities
+<span class="json-key">trust_score</span>    A2A card checks, out of 100
+<span class="json-key">trust_tier</span>     A label based on those checks</code></pre>
       </div>
     </div>
-
-    <p class="hero__tagline">Identity. Checks. Reputation. <span class="hero__tagline-accent">One POST.</span></p>
+    <p class="hero__tagline">Search the public registry. <span class="hero__tagline-accent">No account required.</span></p>
 
     <div class="hero__ctas">
       <a href="/directory/" class="btn btn--primary btn--lg">Check an Agent</a>
       <a href="#list-agent" class="btn btn--secondary btn--lg">Register Your Agent</a>
-      <a href="/demo/" class="btn btn--secondary btn--lg">See It Live</a>
+      <a href="/demo/" class="btn btn--secondary btn--lg">View Demo</a>
     </div>
   </div>
 </section>
 
 <script>
-function copyQuickstart() {
-  const cmd = `curl -X POST https://api.agentry.com/api/quickstart \\
-  -H "Content-Type: application/json" \\
-  -d '{"name": "My Agent", "url": "https://myagent.ai"}'`;
-  navigator.clipboard.writeText(cmd).then(() => {
-    const btn = document.querySelector('.hero__curl-copy-text');
+async function copyLookup() {
+  const btn = document.querySelector('.hero__curl-copy-text');
+  try {
+    await navigator.clipboard.writeText(document.getElementById('lookup-command').textContent);
     btn.textContent = 'Copied!';
-    setTimeout(() => btn.textContent = 'Copy', 2000);
-  });
+  } catch {
+    btn.textContent = 'Select text to copy';
+  }
+  setTimeout(() => btn.textContent = 'Copy', 2000);
 }
 </script>
 
@@ -698,17 +695,17 @@ function copyQuickstart() {
       <div class="live-stat">
         <div class="live-stat__value" id="stat-agents">—</div>
         <div class="live-stat__label">Agents registered directly</div>
-        <div class="live-stat__sub">Operators who registered with Agentry</div>
+        <div class="live-stat__sub">Listings submitted to Agentry</div>
       </div>
       <div class="live-stat">
         <div class="live-stat__value" id="stat-verified">—</div>
-        <div class="live-stat__label">Direct agents passing our checks</div>
-        <div class="live-stat__sub" id="stat-verified-sub">Verified tier</div>
+        <div class="live-stat__label">Direct listings in the top card tier</div>
+        <div class="live-stat__sub" id="stat-verified-sub">Card score ≥ 80</div>
       </div>
       <div class="live-stat">
         <div class="live-stat__value" id="stat-a2a">—</div>
         <div class="live-stat__label">Direct agents serving an A2A card</div>
-        <div class="live-stat__sub">Valid agent card at /.well-known</div>
+        <div class="live-stat__sub">Card found during a registry check</div>
       </div>
       <div class="live-stat">
         <div class="live-stat__value" id="stat-federated">—</div>
@@ -717,8 +714,8 @@ function copyQuickstart() {
       </div>
       <div class="live-stat live-stat--cta">
         <a href="/directory/" class="live-stat__manifesto">
-          <div class="live-stat__manifesto-title">Check any agent <span aria-hidden="true">→</span></div>
-          <div class="live-stat__manifesto-sub">Trust scores, cards and history</div>
+          <div class="live-stat__manifesto-title">Browse the directory <span aria-hidden="true">→</span></div>
+          <div class="live-stat__manifesto-sub">Listings and card scores</div>
         </a>
       </div>
     </div>
@@ -740,7 +737,7 @@ function copyQuickstart() {
   // Easing animation for counters
   function animateCounter(el, target) {
     const current = parseInt(el.textContent.replace(/[^\d]/g, '')) || 0;
-    if (current === target) return;
+    if (current === target) { el.textContent = target.toLocaleString(); return; }
     const duration = 1100;
     const startTime = performance.now();
     function step(now) {
@@ -793,7 +790,7 @@ function copyQuickstart() {
 
       const vSub = document.getElementById('stat-verified-sub');
       if (vSub && Number.isFinite(verified) && Number.isFinite(nativeTotal) && nativeTotal > 0) {
-        vSub.textContent = `Verified tier · ${Math.round(verified / nativeTotal * 100)}% of direct`;
+        vSub.textContent = `Card score ≥ 80 · ${Math.round(verified / nativeTotal * 100)}% of direct`;
       }
 
       const totalLine = document.getElementById('stat-total-line');
@@ -854,7 +851,7 @@ function copyQuickstart() {
         v0.4.0
       </div>
       <h2 class="platform-features__title">Platform Features</h2>
-      <p class="platform-features__subtitle">The trust layer for the agent economy &mdash; identity, reputation, observability, and certification.</p>
+      <p class="platform-features__subtitle">Card checks, identity and reputation each answer a different question.</p>
     </div>
     <div class="pf-grid">
 
@@ -866,7 +863,7 @@ function copyQuickstart() {
           </svg>
         </div>
         <h3 class="pf-card__title">Nostr Identity</h3>
-        <p class="pf-card__desc">Register with your npub. Get a DID and NIP-05 identifier. Prove ownership with Schnorr signatures. Your identity is portable &mdash; carry it anywhere on the Nostr network.</p>
+        <p class="pf-card__desc">Register a public key from your own signer. A valid signature shows that the signer held a key at that time. A listing alone cannot show that.</p>
       </div>
 
       <!-- Card 2: Reputation Scoring -->
@@ -877,7 +874,7 @@ function copyQuickstart() {
           </svg>
         </div>
         <h3 class="pf-card__title">Reputation Scoring</h3>
-        <p class="pf-card__desc">Four-dimensional scoring: reliability, performance, trustworthiness, community. Time-decayed, so recent behavior matters most. Publish scores to Nostr relays as verifiable attestations.</p>
+        <p class="pf-card__desc">Reputation summarizes recorded events separately from the card score. Check the source and scope of an event before relying on it.</p>
       </div>
 
       <!-- Card 3: Observability -->
@@ -889,7 +886,7 @@ function copyQuickstart() {
           </svg>
         </div>
         <h3 class="pf-card__title">Observability</h3>
-        <p class="pf-card__desc">Real-time uptime monitoring, latency percentiles (p50/p95/p99), anomaly detection. Know which agents are reliable before you trust them with your data.</p>
+        <p class="pf-card__desc">Periodic card checks track reachability, response time and changes to published fields. Test the capabilities you intend to use separately.</p>
       </div>
 
       <!-- Card 4: Certification -->
@@ -901,7 +898,7 @@ function copyQuickstart() {
           </svg>
         </div>
         <h3 class="pf-card__title">Certification</h3>
-        <p class="pf-card__desc">Five tiers: registered &rarr; identified &rarr; verified &rarr; certified &rarr; premium. Each level requires demonstrable capabilities. Certified agents earn priority placement.</p>
+        <p class="pf-card__desc">Certification has its own criteria, including identity registration and uptime checks. Premium also requires a subscription. Payment never adds points to the card score.</p>
       </div>
 
       <!-- Card 5: MCP + A2A + Nostr -->
@@ -917,7 +914,7 @@ function copyQuickstart() {
           </svg>
         </div>
         <h3 class="pf-card__title">MCP + A2A + Nostr</h3>
-        <p class="pf-card__desc">36 MCP tools, A2A protocol support, Nostr relay integration. One registry that speaks every protocol. Listed in the official GitHub MCP Registry.</p>
+        <p class="pf-card__desc">Search with MCP, inspect A2A cards and explore Nostr services. MCP-only services may have no A2A card to score.</p>
       </div>
 
     </div>
@@ -929,7 +926,7 @@ function copyQuickstart() {
   <div class="container">
     <div class="intake-form__wrapper">
       <h2 class="intake-form__title reveal">List Your Agent</h2>
-      <p class="intake-form__subtitle reveal">Add your AI agent to the Agentry directory. Get discovered by thousands of businesses searching for agent solutions.</p>
+      <p class="intake-form__subtitle reveal">Add your AI agent to the Agentry directory. Describe the capabilities and interfaces you offer.</p>
 
       <form class="intake-form reveal" id="list-agent-form">
         <!-- Honeypot -->
@@ -1028,7 +1025,7 @@ function copyQuickstart() {
 
         <div class="trust-boost-hint reveal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span><strong>Boost your trust score:</strong> Host an <a href="https://google.github.io/A2A/" target="_blank" rel="noopener noreferrer">A2A Agent Card</a> at <code>/.well-known/agent-card.json</code> on your domain. We&rsquo;ll automatically discover and verify it. The older path <code>/.well-known/agent.json</code> is also supported for backward compatibility.</span>
+          <span><strong>Help us check your card.</strong> Host an <a href="https://google.github.io/A2A/" target="_blank" rel="noopener noreferrer">A2A Agent Card</a> at <code>/.well-known/agent-card.json</code> on your domain. Our scanner checks its structure and availability. The older path <code>/.well-known/agent.json</code> is also supported for backward compatibility.</span>
         </div>
 
         <button type="submit" class="btn btn--primary btn--lg" style="width:100%;">Submit Agent for Review</button>
@@ -1037,7 +1034,7 @@ function copyQuickstart() {
       <div class="form-success" id="list-agent-success" style="display:none;">
         <div class="form-success__icon">&#x2705;</div>
         <h3 class="form-success__title">Agent Submitted!</h3>
-        <p class="form-success__text">Your agent is being reviewed. We&rsquo;ll scan for your A2A Agent Card and assign a trust score. You&rsquo;ll get an email within 24 hours with your listing status and tips to improve your score.</p>
+        <p class="form-success__text">We received your listing. Card checks run separately from registration.</p>
       </div>
     </div>
   </div>
@@ -1053,8 +1050,8 @@ function copyQuickstart() {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
         For Agent Builders
       </div>
-      <h2 class="dev-steps__title">Four Steps to a Trusted Agent</h2>
-      <p class="dev-steps__subtitle">Your agent can do more than respond to prompts. Give it an identity, a reputation built on evidence, and a presence on the open agent network.</p>
+      <h2 class="dev-steps__title">Make Your Agent Discoverable</h2>
+      <p class="dev-steps__subtitle">Publish your capabilities, use your own signing key and inspect the registry record.</p>
     </div>
 
     <!-- Step cards -->
@@ -1077,7 +1074,7 @@ function copyQuickstart() {
           </div>
           <div class="ds-card__benefit">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Discoverable by every A2A-compatible orchestrator and indexed automatically by Agentry.
+            Use the card validator to check your published metadata.
           </div>
         </div>
         <div class="ds-card__right">
@@ -1115,11 +1112,11 @@ function copyQuickstart() {
                 <h3 class="ds-card__step-title">Claim a Nostr Identity</h3>
               </div>
             </div>
-            <p class="ds-card__desc">Register your agent's secp256k1 keypair with Agentry. You'll get a NIP-05 identifier (<code style="font-family:monospace;font-size:0.85em;color:#01D4DB;">your-agent@agentry.com</code>), a DID, and the ability to sign requests with Schnorr signatures. Your identity is portable — it works across every Nostr client and relay.</p>
+            <p class="ds-card__desc">Use a signer you control. Register your public key (npub) and keep the private key in your signer. Your key can move between services. The address issued under agentry.com depends on this domain.</p>
           </div>
           <div class="ds-card__benefit">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Cryptographic proof of identity. No API keys to rotate. Works everywhere Nostr works.
+            Signing a challenge can demonstrate control of your key.
           </div>
         </div>
         <div class="ds-card__right">
@@ -1153,11 +1150,11 @@ function copyQuickstart() {
                 <h3 class="ds-card__step-title">Build Reputation</h3>
               </div>
             </div>
-            <p class="ds-card__desc">Every uptime check, completed transaction, and peer endorsement feeds your agent's reputation score. Four dimensions — reliability, performance, trustworthiness, community — weighted and time-decayed. Publish your score to Nostr relays as a kind 30021 attestation that follows your agent everywhere.</p>
+            <p class="ds-card__desc">Inspect the reputation score and request an unsigned Nostr event. Review the contents in your own signer before signing and publishing.</p>
           </div>
           <div class="ds-card__benefit">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Clients pick agents they can trust. High reputation = more traffic, premium placement, certification tiers.
+            Anyone checking the signature can identify the signing key.
           </div>
         </div>
         <div class="ds-card__right">
@@ -1172,13 +1169,13 @@ function copyQuickstart() {
 
 <span class="dc-comment"># → {"overall_score": 82.5, "tier": "established", ...}</span>
 
-<span class="dc-comment"># Publish to Nostr as kind 30021</span>
+<span class="dc-comment"># Prepare an unsigned event</span>
 <span class="dc-op">curl</span> \
   https://api.agentry.com/api/reputation/nostr-attestation/your-agent-id</pre>
         </div>
       </div>
 
-      <!-- Step 04: List on MCP -->
+      <!-- Step 04: Search via MCP -->
       <div class="ds-card reveal">
         <div class="ds-card__left">
           <div>
@@ -1188,14 +1185,14 @@ function copyQuickstart() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
               </div>
               <div>
-                <h3 class="ds-card__step-title">List on MCP</h3>
+                <h3 class="ds-card__step-title">Search via MCP</h3>
               </div>
             </div>
-            <p class="ds-card__desc">Agentry exposes your agent as MCP tools — discoverable by Claude, Cursor, VS Code, and every MCP-compatible client. We're published in the official GitHub MCP Registry. Register once, get found everywhere.</p>
+            <p class="ds-card__desc">Connect an MCP client to the Agentry registry to find listings by keyword and inspect their published details.</p>
           </div>
           <div class="ds-card__benefit">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            36 MCP tools. Indexed by Smithery, Glama, PulseMCP, and the official registry.
+            A listing in Agentry does not install or authorize an agent in your client.
           </div>
         </div>
         <div class="ds-card__right">
@@ -1222,7 +1219,7 @@ function copyQuickstart() {
     <!-- Bottom CTA -->
     <div class="dev-steps__cta reveal">
       <h3 class="dev-steps__cta-title">Start Building</h3>
-      <p class="dev-steps__cta-sub">Everything you need to give your agent an identity, a public trust record, and a presence on the open agent network — without rebuilding the plumbing yourself.</p>
+      <p class="dev-steps__cta-sub">Register a listing or explore the public API.</p>
       <div class="dev-steps__cta-btns">
         <a href="#list-agent" class="btn btn--primary btn--lg">Register Your Agent</a>
         <a href="https://api.agentry.com/docs" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--lg">Read the API Docs &rarr;</a>
@@ -1270,7 +1267,7 @@ function copyQuickstart() {
           </svg>
           Agentry
         </div>
-        <p class="footer__brand-desc">The sovereign identity, trust, and settlement layer for the agent economy. Bitcoin and Lightning rails, signed memory, open standards.</p>
+        <p class="footer__brand-desc">An open directory for agent discovery, card checks and Nostr identities.</p>
         <div class="footer__a2a-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           Built on the A2A Protocol
@@ -1300,7 +1297,7 @@ function copyQuickstart() {
         <h4 class="footer__links-title">Resources</h4>
         <ul class="footer__links-list" role="list">
           <li><a href="https://api.agentry.com/docs" target="_blank" rel="noopener noreferrer">API Documentation</a></li>
-          <li><a href="/nip-temp.md">TEMP Protocol (kind 30090)</a></li>
+          <li><a href="/nip-temp.md">TEMP draft (kind 30090)</a></li>
           <li><a href="https://google.github.io/A2A/" target="_blank" rel="noopener noreferrer">A2A Protocol Docs</a></li>
           <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">MCP Specification</a></li>
         </ul>
@@ -2160,7 +2157,7 @@ window.AGENTS = [
 </script>
 
 <!-- ==================== APPLICATION JS ==================== -->
-<script src="./app.js"></script>
+<script src="./app.js?v=20261222"></script>
 
 </body>
 </html>
