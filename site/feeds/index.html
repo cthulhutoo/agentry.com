@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentry Feeds — Real-time Registry Data for MCP Monitors and Agent Search | Agentry</title>
-<meta name="description" content="A structured, real-time firehose of the Agentry registry for MCP observability services, agent search engines, and platforms building on top of the agent economy. Webhooks, SLAs, historical data — without scraping.">
+<title>Agentry Feeds — Registry Feed Pilot</title>
+<meta name="description" content="Explore public registry data and request a pilot for Agentry change notifications.">
 <link rel="canonical" href="https://agentry.com/feeds/">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Agentry Feeds — Real-time Registry Data">
-<meta property="og:description" content="Stop polling. Subscribe to the firehose. Real-time registry data for MCP observability services, agent search, and downstream platforms.">
+<meta property="og:title" content="Agentry Feeds — Registry Feed Pilot">
+<meta property="og:description" content="Explore public registry data and request a pilot for Agentry change notifications.">
 <meta property="og:url" content="https://agentry.com/feeds/">
 <meta property="og:site_name" content="Agentry">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agentry Feeds — Real-time Registry Data">
-<meta name="twitter:description" content="Stop polling. Subscribe to the firehose.">
+<meta name="twitter:title" content="Agentry Feeds — Registry Feed Pilot">
+<meta name="twitter:description" content="Explore public registry data and request a pilot for Agentry change notifications.">
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230A1E22'/><path d='M15 6L7 26' stroke='%236D28D9' stroke-width='3' stroke-linecap='round'/><path d='M15 6L23 26' stroke='%236D28D9' stroke-width='3' stroke-linecap='round'/><line x1='10' y1='19' x2='20' y2='19' stroke='%236D28D9' stroke-width='2.5' stroke-linecap='round'/><circle cx='15' cy='6' r='2' fill='%238B5CF6'/></svg>">
 
@@ -237,6 +237,7 @@
     outline: none;
     border-color: #01D4DB;
   }
+  .interest-form select option { background: var(--color-surface); }
   .interest-form textarea { min-height: 80px; resize: vertical; }
   .interest-form button {
     padding: 0.85rem 1.5rem;
@@ -255,18 +256,14 @@
     color: var(--text-muted, #94a3b8);
     margin-top: 0.85rem;
   }
-  .form-success {
-    display: none;
-    padding: 1rem 1.25rem;
-    background: rgba(34, 197, 94, 0.1);
-    border: 1px solid rgba(34, 197, 94, 0.3);
-    border-radius: 10px;
-    color: #4ade80;
-    margin-top: 1rem;
-  }
-  .form-success.visible { display: block; }
+  [data-contact][hidden], [data-contact][data-netlify]:not([data-ready]) { display: none; }
+  [data-contact] input, [data-contact] select { min-width: 0; }
+  [data-contact] button:disabled { cursor: wait; opacity: .7; }
+  #request-status:not(:empty) { margin-top: 1rem; line-height: 1.5; }
+  #request-email { color: var(--color-primary); text-decoration: underline; }
 
   @media (max-width: 640px) {
+    .feeds-tiers { grid-template-columns: 1fr; }
     .interest-form .row { grid-template-columns: 1fr; }
     .event-table { display: block; overflow-x: auto; }
   }
@@ -290,7 +287,7 @@
       <span class="header__logo-text">Agentry</span>
     </a>
     <nav class="header__nav">
-      <a href="/#directory">Directory</a>
+      <a href="/directory/">Directory</a>
       <a href="/blog/">Blog</a>
       <a href="/enterprise/">Enterprise</a>
       <a href="/feeds/" style="color:#01D4DB">Feeds</a>
@@ -304,17 +301,13 @@
 <section class="feeds-hero">
   <div class="container">
     <span class="feeds-kicker">Agentry Feeds</span>
-    <h1>Stop polling. Subscribe to the firehose.</h1>
+    <h1>Follow changes to the registry.</h1>
     <p class="lead">
-      Real-time, structured registry data for MCP observability services, agent search engines,
-      and platforms building on top of the agent economy. Webhooks instead of HTTP polling.
-      Signed events instead of HTML scraping. SLAs instead of best-effort.
+      Use the public API today or ask about the proposed webhook pilot for MCP monitors and agent directories.
     </p>
-
     <div class="feeds-watchers">
-      <strong>This page is for you if:</strong> you're currently polling <code>api.agentry.com/api/registry/agents</code>
-      on a schedule, watching the Nostr relay for new agent attestations, or maintaining your own snapshot of the
-      Agentry registry. We see you in the logs. We'd rather sell you a clean experience.
+      <strong>Already polling the registry?</strong> Tell us which changes you need and how often you check.
+      <a href="#interest">Discuss a pilot →</a>
     </div>
   </div>
 </section>
@@ -322,11 +315,10 @@
 <!-- WHAT YOU GET -->
 <section class="feeds-section">
   <div class="container">
-    <h2>What's in the feed</h2>
+    <h2>Proposed feed events</h2>
     <p class="subhead">
-      Every event in the Agentry registry — new agents, attestations, verification changes, escrow
-      activity, reputation updates — emitted as a structured event in real time. JSON over HTTPS,
-      or signed Nostr events on the relay. Pick whichever your stack already speaks.
+      This sample describes the proposed event format. Availability, delivery and service levels depend on the pilot agreement.
+      Escrow events are experimental.
     </p>
 
     <table class="event-table">
@@ -334,14 +326,14 @@
         <tr>
           <th>Event</th>
           <th>When it fires</th>
-          <th>Available in</th>
+          <th>Proposed tier</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>agent.registered</td>          <td>New agent posts to /list-your-agent</td>          <td>All paid tiers</td></tr>
+        <tr><td>agent.registered</td>          <td>A new listing is registered</td>          <td>All paid tiers</td></tr>
         <tr><td>agent.updated</td>             <td>Existing agent's profile changes</td>             <td>All paid tiers</td></tr>
-        <tr><td>agent.verified</td>            <td>Agent completes verification (kind 30023)</td>    <td>All paid tiers</td></tr>
-        <tr><td>agent.unverified</td>          <td>Verification revoked or expired</td>              <td>All paid tiers</td></tr>
+        <tr><td>agent.verified</td>            <td>Agent reaches the verified card score</td>    <td>All paid tiers</td></tr>
+        <tr><td>agent.unverified</td>          <td>Card score leaves the verified tier</td>              <td>All paid tiers</td></tr>
         <tr><td>attestation.published</td>     <td>kind 30021 attestation posted to relay</td>       <td>Webhook + Firehose</td></tr>
         <tr><td>escrow.opened</td>             <td>New TEMP escrow contract created</td>             <td>Firehose only</td></tr>
         <tr><td>escrow.funded</td>             <td>Escrow funded via Lightning</td>                  <td>Firehose only</td></tr>
@@ -367,14 +359,12 @@ Agentry-Signature: t=1718481234,v1=abc123...
     <span class="c-key">"tier"</span>: <span class="c-str">"verified"</span>,
     <span class="c-key">"issued_at"</span>: <span class="c-str">"2026-06-15T18:42:00Z"</span>,
     <span class="c-key">"expires_at"</span>: <span class="c-str">"2027-06-15T18:42:00Z"</span>,
-    <span class="c-key">"kyc_verified"</span>: <span class="c-num">true</span>,
     <span class="c-key">"attestation_event_id"</span>: <span class="c-str">"c16e340b7fe64ad8ef0ca83de166541f..."</span>,
     <span class="c-key">"attestation_relay"</span>: <span class="c-str">"wss://relay.agentry.com"</span>
   }
 }</code></pre>
     <p style="color:var(--text-muted, #94a3b8);font-size:0.9rem;line-height:1.6;margin-top:0.5rem;">
-      Every webhook is HMAC-signed with your dedicated webhook secret. The <code>attestation_event_id</code>
-      lets you pull the original signed Nostr event off the relay and verify the assertion independently.
+      The example shows a proposed HMAC signature and an optional reference to a signed Nostr event. The IDs are illustrative.
     </p>
   </div>
 </section>
@@ -382,23 +372,19 @@ Agentry-Signature: t=1718481234,v1=abc123...
 <!-- TIERS -->
 <section class="feeds-section">
   <div class="container">
-    <h2>Tiers</h2>
-    <p class="subhead">
-      Free polling stays free. The paid tiers exist for services that actually depend on us:
-      better latency, signed events, SLAs, and (frankly) a clean way to support the infrastructure
-      you're building your business on top of.
-    </p>
+    <h2>Proposed pilot pricing</h2>
+    <p class="subhead">Public polling is free. The paid options below are proposals. An inquiry creates no subscription or charge.</p>
 
     <div class="feeds-tiers">
 
       <div class="feeds-tier">
         <h3>Open polling</h3>
-        <p class="note">Free. The same thing you're doing today. Polite rate limits, no SLA.</p>
+        <p class="note">For services that check the public API periodically.</p>
         <div class="feeds-price">$0</div>
         <ul>
           <li>HTTP polling on /api/registry/* endpoints</li>
           <li>Read the public Nostr relay</li>
-          <li>Rate limit: 60 req/min/IP</li>
+          <li>Subject to public API limits</li>
           <li class="no">No webhooks</li>
           <li class="no">No SLA</li>
           <li class="no">No historical access</li>
@@ -408,7 +394,7 @@ Agentry-Signature: t=1718481234,v1=abc123...
 
       <div class="feeds-tier featured">
         <h3>Webhook</h3>
-        <p class="note">For services that want push, not pull. Most MCP monitors live here.</p>
+        <p class="note">For services that need updates when a listing changes.</p>
         <div class="feeds-price">$500<span> / mo</span></div>
         <ul>
           <li>Real-time webhooks (registry events)</li>
@@ -418,12 +404,12 @@ Agentry-Signature: t=1718481234,v1=abc123...
           <li>Email support, 1-business-day SLA</li>
           <li>Discord channel with our team</li>
         </ul>
-        <a class="feeds-btn feeds-btn-primary" href="#interest">Request access</a>
+        <a class="feeds-btn feeds-btn-primary" href="#interest">Request a pilot</a>
       </div>
 
       <div class="feeds-tier">
         <h3>Firehose</h3>
-        <p class="note">Everything we know, as soon as we know it. Includes escrow + reputation streams.</p>
+        <p class="note">For teams exploring higher volume and additional event types.</p>
         <div class="feeds-price">$2,500<span> / mo</span></div>
         <ul>
           <li>Everything in Webhook, plus:</li>
@@ -445,35 +431,31 @@ Agentry-Signature: t=1718481234,v1=abc123...
 <!-- INTEREST -->
 <section class="feeds-section" id="interest">
   <div class="container">
-    <h2>Get access</h2>
-    <p class="subhead">
-      The paid feeds are early — we're onboarding the first cohort in July. If you're running
-      a service that depends on the Agentry registry, tell us what you're building and we'll get
-      you a webhook secret and a starter integration this month.
-    </p>
+    <h2>Request a pilot</h2>
+    <p class="subhead">Tell us about your service. Please leave credentials and private endpoints out of your inquiry.</p>
 
-    <form class="interest-form" id="feeds-interest" action="https://formspree.io/f/placeholder" method="POST">
+    <form class="interest-form" id="feeds-interest" name="feeds-interest" method="POST"
+          data-netlify="true" netlify-honeypot="bot-field" data-contact="Thank you. We received your feed inquiry.">
+          <label hidden>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label>
       <h3>Tell us about your service</h3>
       <div class="row">
-        <input type="text" name="service" placeholder="Service name (e.g. HolyAI)" required>
-        <input type="email" name="email" placeholder="you@yourservice.com" required>
+        <input type="text" name="service" aria-label="Service name" maxlength="100" placeholder="Service name (e.g. HolyAI)" required>
+        <input type="email" name="email" aria-label="Contact email" maxlength="254" placeholder="you@yourservice.com" required>
       </div>
       <div class="row">
-        <select name="tier" required>
+        <select name="tier" aria-label="Proposed tier" required>
           <option value="">Which tier?</option>
           <option value="webhook">Webhook ($500/mo)</option>
           <option value="firehose">Firehose ($2,500/mo)</option>
           <option value="custom">Custom / not sure yet</option>
         </select>
-        <input type="text" name="volume" placeholder="Approx. polling volume today (req/day)">
+        <input type="text" name="volume" aria-label="Current daily polling volume" maxlength="60" placeholder="Approx. polling volume today (req/day)">
       </div>
-      <textarea name="usecase" placeholder="What are you building? What events matter most to you?" required></textarea>
-      <button type="submit">Request access</button>
-      <p class="form-note">We read every one. You'll hear back within two business days.</p>
-      <div class="form-success" id="feeds-success">
-        Got it. We'll be in touch from <code>hello@agentry.com</code> within two business days.
-      </div>
+      <textarea name="usecase" aria-label="What events do you need?" maxlength="700" placeholder="What are you building? What events matter most to you?" required></textarea>
+      <button type="submit">Send inquiry</button>
     </form>
+    <p role="status" id="request-status" tabindex="-1"></p>
+    <p class="form-note">You can also email <a id="request-email" href="mailto:hello@agentry.com?subject=Agentry%20Feeds%20pilot">hello@agentry.com</a> directly.</p>
   </div>
 </section>
 
@@ -494,7 +476,7 @@ Agentry-Signature: t=1718481234,v1=abc123...
           </svg>
           Agentry
         </div>
-        <p class="footer__brand-desc">The sovereign identity, trust, and settlement layer for the agent economy.</p>
+        <p class="footer__brand-desc">An open directory of agents and their published capabilities.</p>
       </div>
             <div>
         <h4 class="footer__links-title">Platform</h4>
@@ -518,7 +500,7 @@ Agentry-Signature: t=1718481234,v1=abc123...
         <h4 class="footer__links-title">Resources</h4>
         <ul class="footer__links-list" role="list">
           <li><a href="https://api.agentry.com/docs" target="_blank" rel="noopener noreferrer">API Documentation</a></li>
-          <li><a href="/nip-temp.md">TEMP Protocol</a></li>
+          <li><a href="/nip-temp.md">TEMP draft</a></li>
           <li><a href="https://google.github.io/A2A/" target="_blank" rel="noopener noreferrer">A2A Protocol</a></li>
           <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">MCP Specification</a></li>
         </ul>
@@ -530,16 +512,7 @@ Agentry-Signature: t=1718481234,v1=abc123...
   </div>
 </footer>
 
-<script src="../app.js"></script>
-<script>
-  document.getElementById('feeds-interest').addEventListener('submit', function(e) {
-    if (this.action.includes('placeholder')) {
-      e.preventDefault();
-      document.getElementById('feeds-success').classList.add('visible');
-      this.querySelectorAll('input, textarea, select').forEach(el => el.value = '');
-    }
-  });
-</script>
 
+<script src="/contact.js?v=20261222"></script>
 </body>
 </html>

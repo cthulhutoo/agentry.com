@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,6 +22,12 @@
 <link rel="stylesheet" href="../style.css">
 
 <style>
+  .header-inner, .site-nav, .logo { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .header-inner { padding-block: 1rem; justify-content: space-between; }
+  .site-nav { font-size: .9rem; }
+  .logo { font-weight: 700; gap: .5rem; }
+  .site-footer { padding-block: 1.5rem; }
+  .what-section h2 { text-align: center; }
   .newsletter-hero {
     padding: 6rem 0 4rem;
     text-align: center;
@@ -104,7 +110,7 @@
   .what-list {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 0 auto;
     display: grid;
     gap: 1rem;
     max-width: 640px;
@@ -118,21 +124,16 @@
     line-height: 1.55;
   }
   .what-list li strong { color: #fff; }
-  .signup-success {
-    display: none;
-    padding: 1rem 1.25rem;
-    background: rgba(34, 197, 94, 0.1);
-    border: 1px solid rgba(34, 197, 94, 0.3);
-    border-radius: 10px;
-    color: #4ade80;
-    margin-top: 1rem;
-  }
-  .signup-success.visible { display: block; }
+  [data-contact][hidden], [data-contact][data-netlify]:not([data-ready]) { display: none; }
+  [data-contact] input, [data-contact] select { min-width: 0; }
+  [data-contact] button:disabled { cursor: wait; opacity: .7; }
+  #request-status:not(:empty) { margin-top: 1rem; line-height: 1.5; }
+  #request-email { color: var(--color-primary); text-decoration: underline; }
 </style>
 </head>
 <body>
 
-<!-- Shared site nav is injected by site script if present -->
+
 <header class="site-header">
   <div class="container header-inner">
     <a href="/" class="logo">
@@ -146,7 +147,7 @@
       <span>Agentry</span>
     </a>
     <nav class="site-nav">
-      <a href="/agents/">Agents</a>
+      <a href="/directory/">Agents</a>
       <a href="/developers/">Developers</a>
       <a href="/blog/">Blog</a>
       <a href="/pricing/">Pricing</a>
@@ -159,17 +160,17 @@
     <div class="container">
       <span class="kicker">Monthly · Free</span>
       <h1>Agentry Signal</h1>
-      <p class="lead">A short monthly newsletter documenting what's actually happening in the agent economy — from inside the infrastructure that runs it.</p>
+      <p class="lead">Monthly notes on registry activity, real usage and what we learned from outages.</p>
 
       <div class="signup-card">
-        <form class="signup-form" id="signup-form" action="https://formspree.io/f/placeholder" method="POST">
-          <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-          <button type="submit">Subscribe</button>
+        <form class="signup-form" id="signup-form" name="agentry-signal" method="POST"
+          data-netlify="true" netlify-honeypot="bot-field" data-contact="Thank you. We received your request to join Agentry Signal.">
+          <label hidden>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+          <input type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required aria-label="Email address">
+          <button type="submit">Request signup</button>
         </form>
-        <p class="signup-note">No spam. One email per month. Unsubscribe anytime.</p>
-        <div class="signup-success" id="signup-success">
-          Thanks — you're on the list. First issue drops at the end of June.
-        </div>
+        <p role="status" id="request-status" tabindex="-1"></p>
+        <p class="signup-note">For signups or removals, email <a id="request-email" href="mailto:hello@agentry.com?subject=Agentry%20Signal%20newsletter%20signup">hello@agentry.com</a>.</p>
       </div>
     </div>
   </section>
@@ -178,7 +179,7 @@
     <div class="container">
       <h2>What you'll get</h2>
       <ul class="what-list">
-        <li><strong>Real numbers.</strong> Registration counts, traffic patterns, MCP invocations, settlement volume — not vanity metrics.</li>
+        <li><strong>Real numbers.</strong> Registration counts, traffic patterns, MCP invocations, and what we can verify about payments.</li>
         <li><strong>Named services.</strong> Which crawlers are scanning the registry, which agents are getting picked up, who's integrating.</li>
         <li><strong>Postmortems.</strong> When something breaks, you get the timeline and the root cause. Not PR.</li>
         <li><strong>Roadmap progress.</strong> What we said we'd ship, what actually shipped, what slipped, and why.</li>
@@ -190,22 +191,10 @@
 
 <footer class="site-footer">
   <div class="container">
-    <p>&copy; 2026 Agentry. <a href="/blog/">Blog</a> · <a href="/developers/">Developers</a> · <a href="/agents/">Agents</a></p>
+    <p>&copy; 2026 Agentry. <a href="/blog/">Blog</a> · <a href="/developers/">Developers</a> · <a href="/directory/">Agents</a></p>
   </div>
 </footer>
 
-<script>
-  // Lightweight client-side success state. Real submissions can be wired to
-  // Formspree/Buttondown/ConvertKit by updating the form action above.
-  document.getElementById('signup-form').addEventListener('submit', function(e) {
-    // If using Formspree placeholder, prevent submission for now and just show success.
-    if (this.action.includes('placeholder')) {
-      e.preventDefault();
-      document.getElementById('signup-success').classList.add('visible');
-      this.querySelector('input[type=email]').value = '';
-    }
-  });
-</script>
-
+<script src="/contact.js?v=20261222"></script>
 </body>
 </html>

@@ -89,7 +89,7 @@
       <span class="header__logo-text">Agentry</span>
     </a>
     <nav class="header__nav">
-      <a href="/#directory">Directory</a>
+      <a href="/directory/">Directory</a>
       <a href="/blog/">Blog</a>
       <a href="/enterprise/">Enterprise</a>
       <a href="/pricing/">Pricing</a>
@@ -108,7 +108,7 @@
 </header>
 
 <nav class="mobile-nav" id="mobile-nav">
-  <a href="/#directory" onclick="closeMobileMenu()">Directory</a>
+  <a href="/directory/" onclick="closeMobileMenu()">Directory</a>
   <a href="/blog/" onclick="closeMobileMenu()">Blog</a>
   <a href="/enterprise/" onclick="closeMobileMenu()">Enterprise</a>
   <a href="/pricing/" onclick="closeMobileMenu()">Pricing</a>
@@ -129,7 +129,7 @@
       For Agent Developers
     </div>
     <h1 class="dev-hero__title">The Registry for<br>Agent Developers</h1>
-    <p class="dev-hero__subtitle">Get discovered by businesses searching for AI agents. List your agent, earn trust badges, and track who's looking for what you've built.</p>
+    <p class="dev-hero__subtitle">Create an A2A Agent Card, check its fields in your browser, and publish a listing when you’re ready.</p>
     <div class="dev-hero__ctas">
       <a href="#tool" class="btn btn--primary btn--lg">Build Your Agent Card</a>
       <a href="/#list-agent" class="btn btn--secondary btn--lg">List Your Agent Free</a>
@@ -154,8 +154,8 @@
         <div class="value-prop__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
-        <h3 class="value-prop__title">Trust Score &amp; Verification Badges</h3>
-        <p class="value-prop__desc">Every listed agent gets a transparent trust score based on A2A compliance, provider info, auth configuration, and more. Verified badges build buyer confidence.</p>
+        <h3 class="value-prop__title">What the Registry Checks</h3>
+        <p class="value-prop__desc">The registry score reflects card details and endpoint observations. It cannot tell you whether the agent will complete a specific task.</p>
       </div>
 
       <div class="value-prop reveal">
@@ -179,15 +179,15 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
         </div>
         <h3 class="value-prop__title">A2A Protocol Compatibility</h3>
-        <p class="value-prop__desc">Agents with valid A2A Agent Cards get a trust boost and protocol compatibility badge. Businesses prefer agents that speak the standard.</p>
+        <p class="value-prop__desc">Publish the skills, inputs and outputs your agent supports so clients can inspect them before making a request.</p>
       </div>
 
       <div class="value-prop reveal">
         <div class="value-prop__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
-        <h3 class="value-prop__title">SEO Benefits</h3>
-        <p class="value-prop__desc">Agentry.com ranks for agent-related searches. Your listing gets indexed and surfaces when businesses search for "AI customer support agent" and similar terms.</p>
+        <h3 class="value-prop__title">Public Listing</h3>
+        <p class="value-prop__desc">Give people a public link to your listing, description and agent URL.</p>
       </div>
 
       <div class="value-prop reveal">
@@ -209,8 +209,8 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         Growing Ecosystem
       </div>
-      <h2 class="section-header__title">Join 122+ Agents Already Listed</h2>
-      <p class="section-header__desc">Leading AI agent providers are listing on Agentry to reach businesses evaluating automation solutions.</p>
+      <h2 class="section-header__title">Examples from the Directory</h2>
+      <p class="section-header__desc">The directory includes imported records and direct registrations. A listing alone does not prove the provider registered the agent.</p>
     </div>
 
     <div class="social-proof__agents">
@@ -282,15 +282,15 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         Three Steps
       </div>
-      <h2 class="section-header__title">Get Listed in Minutes</h2>
-      <p class="section-header__desc">From Agent Card to live listing — the whole process takes less than five minutes.</p>
+      <h2 class="section-header__title">How to List Your Agent</h2>
+      <p class="section-header__desc">Start with your agent’s public description and endpoint.</p>
     </div>
 
     <div class="dev-steps__grid">
       <div class="dev-step reveal">
         <div class="dev-step__number">1</div>
         <h3 class="dev-step__title">Create Your A2A Agent Card</h3>
-        <p class="dev-step__desc">Use our generator below to build a valid agent-card.json file, or validate an existing one. Host it at <code>/.well-known/agent-card.json</code>. The older path <code>/.well-known/agent.json</code> is also supported for backward compatibility.</p>
+        <p class="dev-step__desc">Generate a draft or check the fields in your existing card. Host it at <code>/.well-known/agent-card.json</code>. The older path <code>/.well-known/agent.json</code> is also supported for backward compatibility.</p>
       </div>
       <div class="dev-step reveal">
         <div class="dev-step__number">2</div>
@@ -300,7 +300,7 @@
       <div class="dev-step reveal">
         <div class="dev-step__number">3</div>
         <h3 class="dev-step__title">Get Discovered by Businesses</h3>
-        <p class="dev-step__desc">Businesses search, filter, and compare agents. You get analytics, lead alerts, and a growing presence in agent-related searches.</p>
+        <p class="dev-step__desc">Businesses can browse and compare listings. See the paid plans for analytics and lead alerts.</p>
       </div>
     </div>
   </div>
@@ -311,9 +311,9 @@
   <div class="container">
     <div class="dev-cta__inner reveal">
       <h2 class="dev-cta__title">Want Priority Placement &amp; Analytics?</h2>
-      <p class="dev-cta__desc">Free listings get you discovered. Paid tiers unlock analytics, priority search placement, lead alerts, and featured rotation.</p>
+      <p class="dev-cta__desc">Paid plans include analytics and lead alerts. Sponsored placement is a separate add-on and does not improve your registry score.</p>
       <div class="dev-cta__buttons">
-        <a href="/pricing/#developers" class="btn btn--primary btn--lg">View Pricing Plans</a>
+        <a href="/pricing/#builders" class="btn btn--primary btn--lg">View Pricing Plans</a>
         <a href="/#list-agent" class="btn btn--secondary btn--lg">List for Free</a>
       </div>
     </div>
@@ -329,7 +329,7 @@
         Developer Tools
       </div>
       <h2 class="section-header__title">A2A Agent Card Generator &amp; Validator</h2>
-      <p class="section-header__desc">Build a spec-compliant agent.json or validate an existing one. No backend required — everything runs in your browser.</p>
+      <p class="section-header__desc">Generate a draft or check common fields in a card. Pasted JSON stays in your browser. Fetch contacts the URL you enter.</p>
     </div>
 
     <div class="tool-section__inner">
@@ -497,13 +497,13 @@
                   <span class="json-preview__dot json-preview__dot--yellow"></span>
                   <span class="json-preview__dot json-preview__dot--green"></span>
                 </div>
-                <span class="json-preview__title">agent.json</span>
+                <span class="json-preview__title">agent-card.json</span>
                 <div class="json-preview__actions">
                   <button class="json-preview__btn" onclick="copyJSON()" id="copy-btn" title="Copy to clipboard">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     Copy
                   </button>
-                  <button class="json-preview__btn" onclick="downloadJSON()" title="Download agent.json">
+                  <button class="json-preview__btn" onclick="downloadJSON()" title="Download agent-card.json">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Download
                   </button>
@@ -521,17 +521,18 @@
       <div class="tool-panel" id="panel-validator" role="tabpanel" aria-labelledby="tab-validator">
         <div class="validator">
           <div class="validator__input-group">
-            <label>Fetch from URL</label>
+            <label for="validate-url">Fetch from URL</label>
             <div class="validator__url-row">
-              <input type="url" id="validate-url" placeholder="https://example.com (we'll check /.well-known/agent.json)">
+              <input type="url" id="validate-url" placeholder="https://example.com">
               <button class="btn btn--primary" onclick="fetchAgentCard()">Fetch</button>
             </div>
-            <p class="validator__note">Due to CORS restrictions, fetching may not work for all domains. You can paste the JSON directly below instead.</p>
+            <p class="validator__note">We check <code>/.well-known/agent-card.json</code> first, then the legacy <code>/.well-known/agent.json</code>. You can also paste a card below.</p>
+            <p class="validator__note" id="fetch-status" role="status"></p>
           </div>
 
           <div class="validator__input-group">
-            <label>Or paste your agent.json</label>
-            <textarea class="validator__textarea" id="validate-json" placeholder='Paste your agent.json content here...
+            <label for="validate-json">Or paste your Agent Card</label>
+            <textarea class="validator__textarea" id="validate-json" placeholder='Paste your agent-card.json content here...
 
 {
   "name": "My Agent",
@@ -557,15 +558,16 @@
 
             <div class="checks-grid" id="checks-grid"></div>
 
-            <!-- Trust Score Preview -->
+            <!-- Local field check -->
             <div class="trust-preview" id="trust-preview">
               <div class="trust-preview__header">
-                <span class="trust-preview__label">Agentry Trust Score Preview</span>
+                <span class="trust-preview__label">Card completeness</span>
                 <span class="trust-preview__score" id="trust-score">0</span>
               </div>
               <div class="trust-preview__bar">
                 <div class="trust-preview__bar-fill" id="trust-bar-fill" style="width: 0%; background: var(--color-text-faint);"></div>
               </div>
+              <p class="validator__note">This local checklist only covers the fields below. The registry calculates its score separately using live checks.</p>
               <div class="trust-preview__breakdown" id="trust-breakdown"></div>
             </div>
 
@@ -593,7 +595,7 @@
           </svg>
           <span>Agentry</span>
         </a>
-        <p class="footer__brand-desc">The first protocol-aware directory for the agent economy. Discover, verify, and connect with AI agents.</p>
+        <p class="footer__brand-desc">An open directory for agent discovery, card checks and Nostr identities.</p>
         <div class="footer__a2a-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           Built on the A2A Protocol
@@ -602,8 +604,8 @@
       <div>
         <h4 class="footer__links-title">Platform</h4>
         <ul class="footer__links-list" role="list">
-          <li><a href="/#directory">Directory</a></li>
-          <li><a href="/#get-matched">Get Matched</a></li>
+          <li><a href="/directory/">Directory</a></li>
+          <li><a href="/pricing/#buyers">Get Matched</a></li>
           <li><a href="/enterprise/">Enterprise</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/#list-agent">List Your Agent</a></li>
@@ -925,7 +927,7 @@ window.downloadJSON = function() {
   var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url;
-  a.download = 'agent.json';
+  a.download = 'agent-card.json';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -933,43 +935,75 @@ window.downloadJSON = function() {
 };
 
 // ==================== VALIDATOR ====================
-window.fetchAgentCard = function() {
-  var urlInput = document.getElementById('validate-url').value.trim();
-  if (!urlInput) return alert('Please enter a URL.');
+var pendingCardFetch = null;
+function resetCardCheck() {
+  if (pendingCardFetch) pendingCardFetch.abort();
+  pendingCardFetch = null;
+  document.getElementById('fetch-status').textContent = '';
+  document.getElementById('validation-results').classList.remove('active');
+}
+document.getElementById('validate-url').addEventListener('input', resetCardCheck);
+document.getElementById('validate-json').addEventListener('input', resetCardCheck);
 
-  // Normalize URL
-  if (!urlInput.startsWith('http')) urlInput = 'https://' + urlInput;
-  // Remove trailing slash and add well-known path
-  urlInput = urlInput.replace(/\/+$/, '');
-  var fetchUrl = urlInput + '/.well-known/agent.json';
-
+window.fetchAgentCard = async function() {
+  resetCardCheck();
+  var input = document.getElementById('validate-url').value.trim();
+  var status = document.getElementById('fetch-status');
   var textarea = document.getElementById('validate-json');
-  textarea.value = 'Fetching ' + fetchUrl + '...';
+  var base;
+  try {
+    base = new URL(input.includes('://') ? input : 'https://' + input);
+    if (!/^https?:$/.test(base.protocol) || base.username || base.password) throw new Error();
+  } catch (_) {
+    status.textContent = 'Enter an HTTP or HTTPS agent URL without credentials.';
+    return;
+  }
 
-  fetch(fetchUrl)
-    .then(function(res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.text();
-    })
-    .then(function(text) {
-      textarea.value = text;
-      // Auto-format if valid JSON
-      try {
-        var obj = JSON.parse(text);
-        textarea.value = JSON.stringify(obj, null, 2);
-      } catch(e) { /* keep as-is */ }
-    })
-    .catch(function(err) {
-      textarea.value = 'Error fetching agent card: ' + err.message + '\n\nThis is likely due to CORS restrictions. Try:\n1. Paste the JSON directly into this field\n2. Use curl in your terminal: curl ' + fetchUrl;
-    });
+  var path = base.pathname.replace(/\/+$/, '').replace(/\/\.well-known\/agent(?:-card)?\.json$/, '');
+  var controller = new AbortController();
+  pendingCardFetch = controller;
+  textarea.value = '';
+  var errors = [];
+  for (var filename of ['agent-card.json', 'agent.json']) {
+    var url = base.origin + path + '/.well-known/' + filename;
+    status.textContent = 'Looking for ' + filename + '…';
+    var timeout = setTimeout(function() { controller.abort(); }, 10000);
+    try {
+      var response = await fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (controller.signal.aborted) return;
+      if (!response.ok) {
+        errors.push(filename + (response.status === 404 ? ' was not found (404).' : ' returned HTTP ' + response.status + '.'));
+        if (response.status === 404 || response.status === 410) continue;
+        break;
+      }
+      var data = await response.json();
+      if (controller.signal.aborted) return;
+      textarea.value = JSON.stringify(data, null, 2);
+      status.textContent = errors.concat('Loaded ' + filename + '. Select Validate to check the fields.').join(' ');
+      return;
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      if (error instanceof SyntaxError) {
+        errors.push(filename + ' returned invalid JSON.');
+      } else {
+        errors.push('The browser could not read ' + filename + ' (CORS or network error).');
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (controller.signal.aborted && pendingCardFetch === controller) {
+        status.textContent = 'The request timed out. Try again or paste the card below.';
+      }
+    }
+  }
+  status.textContent = errors.join(' ') + ' Paste the card below to check it locally.';
 };
 
 window.validateAgentCard = function() {
   var textarea = document.getElementById('validate-json');
   var jsonStr = textarea.value.trim();
 
-  if (!jsonStr || jsonStr.startsWith('Fetching') || jsonStr.startsWith('Error')) {
-    return alert('Please paste a valid agent.json or fetch one first.');
+  if (!jsonStr) {
+    return showValidationResults(null, 'Paste an Agent Card or fetch one first.');
   }
 
   var card;
@@ -980,6 +1014,9 @@ window.validateAgentCard = function() {
     return;
   }
 
+  if (!card || Array.isArray(card) || typeof card !== 'object') {
+    return showValidationResults(null, 'An Agent Card must be a JSON object.');
+  }
   performValidation(card);
 };
 
@@ -999,7 +1036,7 @@ function performValidation(card) {
     name: 'description',
     label: 'Description',
     pass: !!(card.description && typeof card.description === 'string' && card.description.trim()),
-    detail: card.description ? (card.description.length > 60 ? card.description.substring(0, 60) + '...' : card.description) : 'Missing (required)'
+    detail: typeof card.description === "string" && card.description ? (card.description.length > 60 ? card.description.substring(0, 60) + '...' : card.description) : 'Missing (required)'
   });
 
   checks.push({
@@ -1016,7 +1053,7 @@ function performValidation(card) {
     detail: card.version || 'Missing (required)'
   });
 
-  // Valid A2A card (all required fields present)
+  // Basic identifying fields only
   var validA2A = checks.every(function(c) { return c.pass; });
 
   checks.push({
@@ -1030,14 +1067,14 @@ function performValidation(card) {
     name: 'defaultInputModes',
     label: 'Input Modes',
     pass: !!(card.defaultInputModes && Array.isArray(card.defaultInputModes) && card.defaultInputModes.length > 0),
-    detail: card.defaultInputModes ? card.defaultInputModes.join(', ') : 'Missing (required)'
+    detail: Array.isArray(card.defaultInputModes) ? card.defaultInputModes.join(', ') : 'Missing (required)'
   });
 
   checks.push({
     name: 'defaultOutputModes',
     label: 'Output Modes',
     pass: !!(card.defaultOutputModes && Array.isArray(card.defaultOutputModes) && card.defaultOutputModes.length > 0),
-    detail: card.defaultOutputModes ? card.defaultOutputModes.join(', ') : 'Missing (required)'
+    detail: Array.isArray(card.defaultOutputModes) ? card.defaultOutputModes.join(', ') : 'Missing (required)'
   });
 
   var hasProvider = !!(card.provider && (card.provider.organization || card.provider.url));
@@ -1066,9 +1103,9 @@ function performValidation(card) {
     type: hasAuth ? 'pass' : 'warn'
   });
 
-  // Trust Score calculation
+  // Browser-only completeness estimate
   var trustItems = [
-    { label: 'Valid A2A Agent Card', points: 25, earned: validA2A },
+    { label: 'Name, description, URL and version', points: 25, earned: validA2A },
     { label: 'Provider Information', points: 15, earned: hasProvider },
     { label: 'Skills Listed', points: 10, earned: hasSkills },
     { label: 'Authentication Configured', points: 10, earned: hasAuth },
@@ -1095,7 +1132,7 @@ function showValidationResults(checks, errorMsg, trustScore, trustItems) {
 
   if (errorMsg) {
     statusDiv.className = 'validation-results__status validation-results__status--fail';
-    statusDiv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> ' + errorMsg;
+    statusDiv.textContent = errorMsg;
     checksGrid.innerHTML = '';
     document.getElementById('trust-preview').style.display = 'none';
     return;
@@ -1106,7 +1143,7 @@ function showValidationResults(checks, errorMsg, trustScore, trustItems) {
 
   if (failCount === 0) {
     statusDiv.className = 'validation-results__status validation-results__status--pass';
-    statusDiv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> All required fields valid';
+    statusDiv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Required fields passed these checks';
   } else {
     statusDiv.className = 'validation-results__status validation-results__status--fail';
     statusDiv.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> ' + failCount + ' issue(s) found';
@@ -1127,12 +1164,13 @@ function showValidationResults(checks, errorMsg, trustScore, trustItems) {
       '<div class="check-item__icon">' + iconSvg + '</div>' +
       '<div class="check-item__info">' +
         '<div class="check-item__name">' + check.label + '</div>' +
-        '<div class="check-item__detail">' + check.detail + '</div>' +
+        '<div class="check-item__detail"></div>' +
       '</div>';
+    item.querySelector('.check-item__detail').textContent = check.detail;
     checksGrid.appendChild(item);
   });
 
-  // Trust Score
+  // Local completeness
   var trustPreview = document.getElementById('trust-preview');
   trustPreview.style.display = 'block';
 
@@ -1170,7 +1208,7 @@ function showValidationResults(checks, errorMsg, trustScore, trustItems) {
 window.clearValidator = function() {
   document.getElementById('validate-json').value = '';
   document.getElementById('validate-url').value = '';
-  document.getElementById('validation-results').classList.remove('active');
+  resetCardCheck();
 };
 
 // Initial preview
