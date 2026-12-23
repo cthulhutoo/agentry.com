@@ -15,6 +15,10 @@
 /.well-known/agent.json          https://api.agentry.com/.well-known/agent.json 200
 /.well-known/agent-card.json     https://api.agentry.com/.well-known/agent-card.json 200
 
+# NIP-05 clients require a direct response. Preserve the name query and
+# handle this path before the catch-all can substitute the homepage.
+/.well-known/nostr.json          /.netlify/functions/nostr-identity   200!
+
 # Machine-readable discovery files — serve as-is
 /.well-known/mcp-registry-auth  /.well-known/mcp-registry-auth  200
 /.well-known/agents.json         /.well-known/agents.json         200

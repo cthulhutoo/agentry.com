@@ -163,3 +163,68 @@ test('directory includes later pages and avoids false no-match results after an 
   search('absent');
   assert.equal(nodes['empty-state'].style.display, 'block');
 });
+
+test('the Sun Gazette demo distinguishes domain, control and card evidence', async () => {
+  const html = read('demo/index.html');
+  assert.doesNotMatch(html, /invoke\/schema|provisioning\/status|e4dd4d3eba02/);
+  const script = html.split('<script>').pop().split('</script>')[0];
+  const urls = [...html.matchAll(/<span class="hl-url">([^<]+)<\/span>/g)].map(m => m[1]);
+  const id = '0e51e77a7352';
+  const api = 'https://api.agentry.com/api';
+  assert.deepEqual(urls, [api + '/agents/' + id, api + '/identity/keys/' + id,
+    'https://agentry.com/.well-known/nostr.json?name=sun-gazette',
+    api + '/agents/' + id + '/card-history?limit=1', api + '/payments/options/' + id]);
+
+  const key = '1'.repeat(64);
+  const listing = {id, url:'https://sunny.lantrn.ai', nip05:'sun-gazette@agentry.com', pubkey_hex:key,
+    contact_email:'never-display', trust_score:93.01, trust_tier:'verified'};
+  const identity = {...listing, agent_id:id, verification_count:0, revoked:false};
+  const card = {url:listing.url, 'x-agentry':{agentryId:'old-id'}, skills:[{id:'search'}]};
+  const history = {agent_id:id, snapshots:[{agent_id:id, raw_json:card}]};
+  const mapping = {names:{'sun-gazette':key}};
+  const nodes = new Map();
+  function element(key) {
+    if (!nodes.has(key)) nodes.set(key, {
+      classList: {add() {},remove() {}}, style: {}, scrollIntoView() {}, addEventListener() {},
+      querySelector(selector) { return element(key + selector); }
+    });
+    return nodes.get(key);
+  }
+  const window = {addEventListener() {}};
+  const document = {documentElement:{setAttribute() {}},getElementById:element};
+  let fixture;
+  vm.runInNewContext(script, {
+    window, document, setTimeout:() => 0, clearTimeout, AbortController,
+    fetch: async (url, opts) => {
+      assert.equal(opts.redirect, 'error');
+      assert.equal(opts.credentials, 'omit');
+      assert.equal(opts.method, undefined);
+      return Response.json(fixture);
+    }
+  });
+  async function run(n, record) {
+    fixture = record;
+    element('step-' + n + '.btn-run').disabled = false;
+    element('step-' + n + '.hl-url').textContent = urls[n-1];
+    await window.runStep(n);
+    const html = element('response-body-' + n).innerHTML;
+    assert.doesNotMatch(html, /never-display|trust_tier/);
+    return JSON.parse(html.replace(/<[^>]+>/g,''));
+  }
+  assert.equal((await run(1, listing)).review_required, false);
+  assert.equal((await run(2, identity)).review_required, true);
+  assert.equal((await run(3, mapping)).matches_active_record, true);
+  assert.equal((await run(4, history)).id_matches, false);
+  assert.equal(element('status-4').textContent, 'Review needed');
+  card['x-agentry'].agentryId = id;
+  assert.equal((await run(4, history)).review_required, false);
+  assert.equal((await run(4, {snapshots:[]})).review_required, true);
+  assert.equal((await run(3, {names:{}})).review_required, true);
+  await run(2, {...identity, revoked:true});
+  assert.equal((await run(3, mapping)).matches_active_record, false);
+});
+
+test('example verification events and historical IDs cannot imply current pilot approval', () => {
+  assert.doesNotMatch(read('feeds/index.html'), /0e51e77a7352|831b25dfe0633ae1/);
+  assert.match(read('blog/task-invocation-api.html'), /ID in this guide is obsolete/);
+});

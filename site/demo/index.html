@@ -466,6 +466,7 @@ body {
 }
 
 .demo-step__status.success { color: var(--demo-green); }
+.demo-step__status.review { color: #fbbf24; }
 .demo-step.failed .demo-step__status,
 .demo-step.failed .demo-step__response-label { color: #fca5a5; }
 
@@ -875,7 +876,7 @@ body {
     Interactive Demo
   </div>
   <h1 class="demo-hero__title">Inspect an Agent Before You Call It</h1>
-  <p class="demo-hero__subtitle">Look up Sun Gazette with <strong>live, read-only requests</strong> in steps 1–4 and 8. Steps 5–7 run a simulation in your browser. No agent runs a job and no money moves.</p>
+  <p class="demo-hero__subtitle">Inspect Sun Gazette, Agentry’s pilot with Lantrn. Steps 1–4 and 8 read public records. Steps 5–7 simulate a job and payment in your browser. No agent runs a job and no money moves.</p>
   <div class="demo-hero__actions">
     <button class="btn-start" id="btn-start" onclick="startDemo()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
@@ -929,7 +930,7 @@ body {
       <div class="demo-step__number">1</div>
       <div class="demo-step__info">
         <h3 class="demo-step__title">Look Up Sun Gazette</h3>
-        <p class="demo-step__narrative">Fetch the preselected agent by its directory ID. Check the name, URL and any score the registry reports.</p>
+        <p class="demo-step__narrative">Check the listing ID and service URL. The card score measures metadata and reachability. Operator control and tool performance require separate evidence.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -968,7 +969,7 @@ body {
       <div class="demo-step__number">2</div>
       <div class="demo-step__info">
         <h3 class="demo-step__title">Read the Identity Record</h3>
-        <p class="demo-step__narrative">Look for a public key and address in the provisioning record. This lookup does not ask the operator to prove control of the key.</p>
+        <p class="demo-step__narrative">Compare the registered key with the listing. Check the revocation flag and past verification count. This lookup does not ask the operator to sign a fresh challenge.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -980,7 +981,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/provisioning/status/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/identity/keys/0e51e77a7352</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -1001,13 +1002,13 @@ body {
     </div>
   </div>
 
-  <!-- Step 3: Check Trust Profile -->
+  <!-- Step 3: Resolve the published NIP-05 name -->
   <div class="demo-step" id="step-3" data-step="3">
     <div class="demo-step__header">
       <div class="demo-step__number">3</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Inspect the Endpoint Score</h3>
-        <p class="demo-step__narrative">Inspect the reported endpoint checks, such as TLS and response headers. These checks cannot establish whether an agent will perform a task correctly.</p>
+        <h3 class="demo-step__title">Check the Nostr Address</h3>
+        <p class="demo-step__narrative">Does agentry.com publish the same key for sun-gazette@agentry.com? A match shows what the domain publishes. The newspaper must separately authorize the service.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -1019,7 +1020,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/security/score/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://agentry.com/.well-known/nostr.json?name=sun-gazette</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -1040,13 +1041,13 @@ body {
     </div>
   </div>
 
-  <!-- Step 4: Check Capability Schema -->
+  <!-- Step 4: Inspect the most recent successful capture without triggering a scan -->
   <div class="demo-step" id="step-4" data-step="4">
     <div class="demo-step__header">
       <div class="demo-step__number">4</div>
       <div class="demo-step__info">
-        <h3 class="demo-step__title">Read the Capability Schema</h3>
-        <p class="demo-step__narrative">Review the capabilities and inputs the registry describes before deciding what to call.</p>
+        <h3 class="demo-step__title">Compare the Card and Listing</h3>
+        <p class="demo-step__narrative">Check the ID and URL in the last successful card capture. A different ID needs review. The capture can lag a release. Listed skills have not been run here. You can also inspect the <a href="https://api.agentry.com/api/security/score/0e51e77a7352">endpoint score</a>.</p>
       </div>
     </div>
     <div class="demo-step__code">
@@ -1058,7 +1059,7 @@ body {
         </button>
       </div>
       <div class="demo-step__code-body">
-        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/invoke/schema/0e51e77a7352</span></pre>
+        <pre><span class="hl-method">curl -sS</span> <span class="hl-url">https://api.agentry.com/api/agents/0e51e77a7352/card-history?limit=1</span></pre>
       </div>
     </div>
     <div class="demo-step__actions">
@@ -1304,7 +1305,7 @@ body {
 <div class="demo-devcode" id="demo-devcode">
   <div class="demo-devcode__header">
     <h2 class="demo-devcode__title">Repeat the Read-Only Checks in Python</h2>
-    <p class="demo-devcode__subtitle">Use Python 3 with the requests package. This script only reads public records.</p>
+    <p class="demo-devcode__subtitle">Use Python 3 with the requests package. This script prints the status of each lookup. Inspect the returned fields before relying on them.</p>
   </div>
   <div class="demo-devcode__block">
     <div class="demo-devcode__block-header">
@@ -1323,14 +1324,20 @@ body {
 BASE = <span class="hl-string">"https://api.agentry.com/api"</span>
 agent_id = <span class="hl-string">"0e51e77a7352"</span>
 
-<span class="hl-key">for</span> path <span class="hl-key">in</span> ("agents", "provisioning/status", "security/score",
-             "invoke/schema", "payments/options"):
+urls = [
+    f"{BASE}/agents/{agent_id}",
+    f"{BASE}/identity/keys/{agent_id}",
+    "https://agentry.com/.well-known/nostr.json?name=sun-gazette",
+    f"{BASE}/agents/{agent_id}/card-history?limit=1",
+    f"{BASE}/payments/options/{agent_id}",
+]
+<span class="hl-key">for</span> url <span class="hl-key">in</span> urls:
     <span class="hl-key">try</span>:
-        response = requests.get(f"{BASE}/{path}/{agent_id}", timeout=10)
+        response = requests.get(url, timeout=10, allow_redirects=False)
         response.raise_for_status()
-        print(path, response.json())
+        print(url, response.status_code, sorted(response.json().keys()))
     <span class="hl-key">except</span> (requests.RequestException, ValueError) as error:
-        print(path, error)</pre>
+        print(url, error)</pre>
     </div>
   </div>
 </div>
@@ -1441,7 +1448,7 @@ agent_id = <span class="hl-string">"0e51e77a7352"</span>
     if (typeof obj === 'boolean') {
       return '<span class="hl-bool">' + obj + '</span>';
     }
-    if (obj === null) {
+    if (obj === null || obj === undefined) {
       return '<span class="hl-null">null</span>';
     }
     return String(obj);
@@ -1513,7 +1520,12 @@ agent_id = <span class="hl-string">"0e51e77a7352"</span>
     btn.textContent = simulated ? 'Simulated' : 'Run';
     statusEl.textContent = failed ? 'Unavailable' : simulated ? 'Example only' : 'Received';
     if (!failed && !simulated) {
-      statusEl.classList.add('success');
+      if (responseData.review_required === true) {
+        statusEl.classList.add('review');
+        statusEl.textContent = 'Review needed';
+      } else {
+        statusEl.classList.add('success');
+      }
       successfulReads++;
     }
     responseEl.querySelector('.demo-step__response-label').textContent = label;
@@ -1550,6 +1562,51 @@ agent_id = <span class="hl-string">"0e51e77a7352"</span>
 
 
   // ========== READ-ONLY REQUESTS AND LOCAL EXAMPLES ==========
+  const pilotId = '0e51e77a7352';
+  const pilotUrl = 'https://sunny.lantrn.ai';
+  const pilotName = 'sun-gazette@agentry.com';
+  let listingKey = null;
+  let activeKey = null;
+
+  // Show only the fields being inspected. A successful HTTP request alone
+  // cannot establish that two records describe the same service.
+  function inspectRecord(n, data) {
+    if (n === 1) {
+      const matches = data.id === pilotId && data.url === pilotUrl && data.nip05 === pilotName &&
+        typeof data.pubkey_hex === 'string' && /^[a-f0-9]{64}$/.test(data.pubkey_hex);
+      listingKey = matches ? data.pubkey_hex : null;
+      return { id: data.id, name: data.name, url: data.url, nip05: data.nip05,
+        pubkey_hex: data.pubkey_hex, card_score: data.trust_score, review_required: !matches };
+    }
+    if (n === 2) {
+      const matches = !!listingKey && data.agent_id === pilotId &&
+        data.nip05 === pilotName && data.pubkey_hex === listingKey;
+      activeKey = matches && data.revoked === false ? listingKey : null;
+      return { matches_listing: matches, pubkey_hex: data.pubkey_hex, nip05: data.nip05,
+        revoked: data.revoked, verification_count: data.verification_count,
+        last_verified_at: data.last_verified_at, fresh_challenge: 'Not performed',
+        review_required: !activeKey || !(data.verification_count > 0) };
+    }
+    if (n === 3) {
+      const key = data.names?.['sun-gazette'];
+      const matches = !!activeKey && key === activeKey;
+      return { address: pilotName, published_key: key || null, matches_active_record: matches,
+        review_required: !matches };
+    }
+    if (n === 4) {
+      const snapshot = data.snapshots?.[0];
+      const card = snapshot?.raw_json;
+      const cardId = card?.['x-agentry']?.agentryId;
+      const sameId = data.agent_id === pilotId && snapshot?.agent_id === pilotId && cardId === pilotId;
+      const sameUrl = card?.url === pilotUrl;
+      return { listing_id: pilotId, captured_card_id: cardId || null,
+        id_matches: sameId, url_matches: sameUrl, captured_at: snapshot?.fetched_at || null,
+        declared_skills: Array.isArray(card?.skills) ? card.skills.map(skill => skill?.id) : [],
+        review_required: !listingKey || !sameId || !sameUrl };
+    }
+    return data;
+  }
+
   window.runStep = async function (n) {
     var step = document.getElementById('step-' + n);
     var btn = step.querySelector('.btn-run');
@@ -1575,10 +1632,10 @@ agent_id = <span class="hl-string">"0e51e77a7352"</span>
     var data, failed = false;
     try {
       var url = step.querySelector('.hl-url').textContent;
-      var response = await fetch(url, { signal: controller.signal });
+      var response = await fetch(url, { signal: controller.signal, redirect: 'error', credentials: 'omit' });
       label = 'HTTP ' + response.status;
       if (!response.ok) throw new Error('The API returned ' + label + '.');
-      data = await response.json();
+      data = inspectRecord(n, await response.json());
     } catch (error) {
       failed = true;
       data = { error: controller.signal.aborted ? 'Request timed out.' : error.message };
