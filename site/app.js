@@ -10,6 +10,25 @@
 
   // ==================== STATE ====================
   const AGENTS = [];
+  // Across the entire result, even if a filter shows just one sibling.
+  const sharedIds = new Set();
+  function shared(agent) {
+    return agent.ambiguous_id === true || agent.verification_status === 'ambiguous' ||
+      sharedIds.has(agent.id);
+  }
+
+  async function ambiguousResponse(response) {
+    if (response.status !== 409) return false;
+    const data = await response.json().catch(() => null);
+    return data?.detail === 'ambiguous_agent_id';
+  }
+
+  function rememberConflict(agent) {
+    if (!agent.id || sharedIds.has(agent.id)) return;
+    sharedIds.add(agent.id);
+    if (agentGrid && directoryStatus) renderAgents();
+    if (_panelAgent && _panelAgent.id === agent.id) openAgentPanel(_panelAgent);
+  }
   let directoryState = 'loading';
   let directoryTotal = 0;
   let currentCategory = 'all';
@@ -271,7 +290,8 @@
       if (!matchCategory || !searchQuery) return matchCategory;
       return [
         agent.name, agent.description, agent.category, agent.key_features, agent.integrations,
-        agent.id, agent.url, agent.nip05, agent.npub, agent.pubkey_hex, agent.pubkey, agent.did
+        agent.id, agent.url,
+        ...(shared(agent) ? [] : [agent.nip05, agent.npub, agent.pubkey_hex, agent.pubkey, agent.did])
       ].some(function (value) {
         return typeof value === 'string' && value.toLowerCase().includes(searchQuery);
       });
@@ -287,6 +307,18 @@
   }
 
   function cardScoreHtml(report, showTier = false) {
+    if (shared(report) || report.score_scope === 'unattributed') {
+      const ambiguous = shared(report);
+      const warning = report.trust_tier === 'suspicious' || report.spam_flag === true;
+      const label = ambiguous ? 'Shared ID' : 'A2A score withheld';
+      const explanation = ambiguous
+        ? 'Several listings share this ID. Use the URL to distinguish them. Score and identity are withheld.'
+        : 'Agentry hasn’t matched an A2A card to this listing’s endpoint. The host’s score does not apply.';
+      return '<div class="agent-card__trust agent-card__trust--hold">' +
+        (warning ? '<strong class="agent-card__trust-tier agent-card__trust-tier--suspicious">Suspicious</strong>' : '') +
+        '<strong class="agent-card__trust-tier agent-card__trust-tier--unverified">' + label + '</strong>' +
+        '<span class="agent-card__explanation">' + explanation + '</span></div>';
+    }
     if (isMcpOnly(report)) {
       return '<div class="agent-card__trust"><span class="agent-card__trust-tier agent-card__trust-tier--unverified">MCP-only</span>' +
         '<span class="agent-card__trust-score">A2A scoring not applicable</span></div>';
@@ -338,15 +370,20 @@
     const url = listingUrl(agent.url);
     const name = escapeHtml(agent.name || agent.id || agent.url || 'Unnamed listing');
     const features = typeof agent.key_features === 'string' ? agent.key_features.split(',').slice(0, 3).map(function (f) { return f.trim(); }) : [];
-    const a2aClass = agent.a2a_support === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
+    const held = shared(agent) || agent.score_scope === 'unattributed';
+    const a2a = held ? 'Unknown' : agent.a2a_support;
+    const a2aClass = a2a === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
     const mcpClass = agent.mcp_support === 'Yes' ? 'agent-card__badge--yes' : 'agent-card__badge--unknown';
-    const a2aLabel = agent.a2a_support === 'Yes' ? 'A2A' : agent.a2a_support === 'No' ? 'No A2A' : 'A2A ?';
+    const a2aLabel = a2a === 'Yes' ? 'A2A' : a2a === 'No' ? 'No A2A' : 'A2A ?';
     const mcpLabel = agent.mcp_support === 'Yes' ? 'MCP' : agent.mcp_support === 'No' ? 'No MCP' : 'MCP ?';
 
-    const lastChecked = timeAgo(agent.last_card_check);
+    const lastChecked = !held && timeAgo(agent.last_card_check);
     const details = [
-      ['Agent ID', agent.id], ['URL', agent.url], ['NIP-05', agent.nip05],
-      ['Public key (hex)', agent.pubkey_hex || agent.pubkey], ['npub', agent.npub], ['DID', agent.did]
+      ['Agent ID', agent.id], ['URL', agent.url],
+      ...(shared(agent) ? [] : [
+        ['NIP-05', agent.nip05], ['Public key (hex)', agent.pubkey_hex || agent.pubkey],
+        ['npub', agent.npub], ['DID', agent.did]
+      ])
     ].filter(function (field) {
       return typeof field[1] === 'string' && field[1];
     }).map(function (field) {
@@ -383,7 +420,7 @@
         '</span>' +
       '</div>' +
       (lastChecked ? '<div class="agent-card__checked">Card checked ' + lastChecked + '</div>' : '') +
-      '<details class="agent-card__details"><summary>Listing identifiers</summary><dl>' + details + '</dl></details>';
+      '<details class="agent-card__details"' + (shared(agent) ? ' open' : '') + '><summary>Listing identifiers</summary><dl>' + details + '</dl></details>';
     return card;
   }
 
@@ -590,6 +627,7 @@
   async function loadAgentsFromAPI() {
     directoryState = 'loading';
     renderAgents(true);
+    const seen = new Set();
     let offset = 0;
     try {
       // The API keyword search excludes identifiers. Load each page once and
@@ -609,12 +647,23 @@
           if (typeof agent.category !== 'string' || !agent.category) agent.category = 'Uncategorized';
         }
         // Keep the last usable result until the first replacement page succeeds.
-        if (offset === 0) AGENTS.length = 0;
+        if (offset === 0) {
+          AGENTS.length = 0;
+          sharedIds.clear();
+        }
+        const priorHolds = sharedIds.size;
+        for (const row of page.items) {
+          if (!row.id) continue;
+          if (shared(row) || seen.has(row.id)) sharedIds.add(row.id);
+          seen.add(row.id);
+        }
         directoryTotal = page.total;
         AGENTS.push(...page.items);
         buildCategoryPills();
         if (AGENTS.length === directoryTotal) directoryState = 'ready';
-        renderAgents(offset > 0);
+        // Repaint earlier cards if this page reveals a previously unknown collision.
+        renderAgents(offset > 0 && priorHolds === sharedIds.size);
+        if (_panelAgent && shared(_panelAgent)) openAgentPanel(_panelAgent);
         offset += page.items.length;
       } while (offset < directoryTotal);
     } catch (_) {
@@ -673,6 +722,23 @@
 
   function openAgentPanel(agent) {
     _panelAgent = agent;
+    if (shared(agent)) {
+      panelHeader.innerHTML = '<div class="agent-panel__header-top"><span id="agent-panel-name">' +
+        escapeHtml(agent.name || agent.id) + '</span>' +
+        '<button class="agent-panel__close" id="panel-close-btn" aria-label="Close panel">&times;</button></div>';
+      document.getElementById('panel-close-btn').addEventListener('click', closeAgentPanel);
+      panelBody.innerHTML = '<div class="panel-zone">' + cardScoreHtml(agent) +
+        '<p class="agent-card__explanation">' + escapeHtml(agent.id) + '</p>' +
+        '<p class="agent-card__explanation">' + escapeHtml(agent.url) + '</p></div>';
+      showPanel();
+      return;
+    }
+    async function panelRecord(response) {
+      if (await ambiguousResponse(response)) rememberConflict(agent);
+      return response.ok && !shared(agent) ? response.json() : null;
+    }
+
+    const withheld = agent.score_scope === 'unattributed';
     // ---- Populate header ----
     panelHeader.innerHTML =
       '<div class="agent-panel__header-top">' +
@@ -719,7 +785,7 @@
           '<span class="panel-pricing__price">' + escapeHtml(agent.starting_price || '\u2014') + '</span>' +
         '</div>' +
         '<div class="panel-proto-badges">' +
-          protoBadge('A2A', agent.a2a_support === 'Yes') +
+          (withheld ? '' : protoBadge('A2A', agent.a2a_support === 'Yes')) +
           protoBadge('MCP', agent.mcp_support === 'Yes') +
           protoBadge('Nostr', nostrYes) +
         '</div>' +
@@ -732,6 +798,7 @@
     // ═══════════════════════════════════════════
     var lastChecked = agent.last_card_check ? timeAgo(agent.last_card_check) : 'Never';
 
+    var canCheck = !withheld && !isMcpOnly(agent);
     var zone2 =
       '<div class="panel-zone panel-zone--trust">' +
         '<div class="panel-zone__title">Trust Profile</div>' +
@@ -747,18 +814,18 @@
 
         // Compact meta
         '<div class="panel-trust-meta">' +
-          (agent.certification_tier ? '<span class="panel-trust-meta-item">Cert: ' + escapeHtml(agent.certification_tier) + '</span>' : '') +
-          '<span class="panel-trust-meta-item">Checked: ' + lastChecked + '</span>' +
-          (isMcpOnly(agent) ? '' : '<button class="panel-trust-meta-link" id="panel-health-toggle">Test A2A availability</button>') +
+          (!withheld && agent.certification_tier ? '<span class="panel-trust-meta-item">Cert: ' + escapeHtml(agent.certification_tier) + '</span>' : '') +
+          (canCheck ? '<span class="panel-trust-meta-item">Checked: ' + lastChecked + '</span>' : '') +
+          (!canCheck ? '' : '<button class="panel-trust-meta-link" id="panel-health-toggle">Test A2A availability</button>') +
         '</div>' +
 
         // Expandable health check (hidden by default)
-        '<div id="panel-health-expand" style="display:none">' +
+        (canCheck ? '<div id="panel-health-expand" style="display:none">' +
           '<div class="panel-health-compact">' +
             '<button class="panel-health__btn" id="panel-health-btn">Check Now</button>' +
             '<div id="panel-health-results"></div>' +
           '</div>' +
-        '</div>' +
+        '</div>' : '') +
 
         // Expandable identity claim (hidden, filled async)
         '<div id="panel-identity-section" style="display:none"></div>' +
@@ -877,7 +944,7 @@
       var inlineEl = document.getElementById('panel-security-inline');
       if (!inlineEl) return;
       fetch('https://api.agentry.com/api/security/score/' + encodeURIComponent(agentId))
-        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(panelRecord)
         .then(function(data) {
           if (!data || (!data.score && data.score !== 0)) return;
           var cls = data.score >= 8 ? 'low' : data.score >= 5 ? 'moderate' : 'high';
@@ -897,7 +964,7 @@
       if (!inlineIdEl) return;
 
       fetch('https://api.agentry.com/api/provisioning/status/' + encodeURIComponent(agentId))
-        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(panelRecord)
         .then(function(data) {
           if (!data || !data.provisioned) return;
 
@@ -960,7 +1027,7 @@
             if (!instructionsEl) return;
 
               fetch('https://api.agentry.com/api/provisioning/claim-challenge/' + encodeURIComponent(aid))
-                .then(function(r) { return r.ok ? r.json() : null; })
+                .then(panelRecord)
                 .then(function(challenge) {
                   if (!challenge) {
                     instructionsEl.innerHTML = '<div class="panel-identity__error">Failed to load claim challenge. Please try again later.</div>';
@@ -1045,7 +1112,11 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' }
                       })
-                        .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+                        .then(async function(r) {
+                          const data = await r.json();
+                          if (r.status === 409 && data.detail === 'ambiguous_agent_id') rememberConflict(agent);
+                          return {ok: r.ok, data: data};
+                        })
                         .then(function(resp) {
                           if (resp.ok && resp.data) {
                             var nsec = resp.data.nsec || resp.data.private_key || '';
@@ -1152,7 +1223,10 @@
         .catch(function() {});
     })(agent.id);
 
-    // Open panel
+    showPanel();
+  }
+
+  function showPanel() {
     panelOverlay.classList.add('active');
     panelEl.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -1188,6 +1262,10 @@
   function runHealthCheck(agent, btn) {
     var resultsEl = document.getElementById('panel-health-results');
     if (!resultsEl || !btn) return;
+    if (shared(agent) || isMcpOnly(agent) || agent.score_scope === 'unattributed') {
+      resultsEl.innerHTML = cardScoreHtml(agent);
+      return;
+    }
 
     // Show loading state
     btn.disabled = true;
@@ -1199,7 +1277,8 @@
     var discoverPromise = fetch(API_BASE + '/api/registry/discover/' + encodeURIComponent(agent.id), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
-    }).then(function(r) {
+    }).then(async function(r) {
+      if (r.status === 409) return {ambiguous_id: await ambiguousResponse(r), conflict: true};
       if (!r.ok) throw new Error('Discover API ' + r.status);
       return r.json();
     });
@@ -1207,7 +1286,8 @@
     var trustPromise = fetch(API_BASE + '/api/agents/' + encodeURIComponent(agent.id) + '/trust', {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' }
-    }).then(function(r) {
+    }).then(async function(r) {
+      if (r.status === 409) return {ambiguous_id: await ambiguousResponse(r), conflict: true};
       if (!r.ok) throw new Error('Trust API ' + r.status);
       return r.json();
     });
@@ -1230,6 +1310,18 @@
       var d = discoverResult.status === 'fulfilled' ? discoverResult.value : null;
       var t = trustResult.status    === 'fulfilled' ? trustResult.value    : null;
 
+      // A conflict vetoes a stale success from the other request.
+      if (shared(agent) || (d && shared(d)) || (t && shared(t))) {
+        resultsEl.innerHTML = cardScoreHtml({ambiguous_id:true});
+        rememberConflict(agent);
+        return;
+      }
+
+      if (d?.conflict || t?.conflict) {
+        resultsEl.innerHTML = '<div class="health-error">The registry could not confirm this listing. Refresh the directory before trying again.</div>';
+        return;
+      }
+
       // Response time
       var responseTimeMs = d && d.response_time_ms != null ? d.response_time_ms : elapsed;
       var timeClass = responseTimeMs < 500 ? 'health-time--fast' : (responseTimeMs < 2000 ? 'health-time--ok' : 'health-time--slow');
@@ -1242,15 +1334,22 @@
 
       // The parallel trust read can predate discovery. Keep each score with
       // its own tier and scope, including an explicit null or a real zero.
-      const source = d && (d.trust_score !== undefined || d.score_scope === 'mcp_only') ? d : t;
+      const source = d && (d.trust_score !== undefined || d.score_scope) ? d : t;
       const report = source && {
         score_scope: source.score_scope,
         trust_score: source.trust_score !== undefined || source.score_scope ? source.trust_score : source.score,
         trust_tier: source.trust_tier || (agent.trust_tier === 'suspicious' ? 'suspicious' : undefined)
       };
       const scoreHtml = report ? cardScoreHtml(report) : '';
-      if (report && isMcpOnly(report)) {
+      if (report && (isMcpOnly(report) || report.score_scope === 'unattributed')) {
         resultsEl.innerHTML = scoreHtml;
+        // Retire any stale number visible above the result as well.
+        if (_panelAgent === agent) {
+          const previous = panelBody.querySelector?.('.agent-card__trust');
+          if (previous) previous.outerHTML = scoreHtml;
+          Object.assign(agent, report, {trust_score: null});
+          if (agentGrid && directoryStatus) renderAgents();
+        }
         return;
       }
 

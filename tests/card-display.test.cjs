@@ -17,16 +17,18 @@ function render(fields, discovery, trust) {
     documentElement:element(), body:element(), createElement:element,
     getElementById: id => nodes[id], querySelector: () => null, querySelectorAll: () => [], addEventListener() {}
   };
+  const requests = [];
   async function fetch(url) {
+    if (!url.endsWith('/registry/stats')) requests.push(url);
     const data = url.includes('/discover/') ? discovery : url.endsWith('/trust') ? trust : null;
-    return {ok: !!data, json: async () => data};
+    return {ok: !!data && !data.conflict, status: data?.conflict ? 409 : 200, json: async () => data};
   }
   vm.runInNewContext(app, {document, window, fetch, URL, setTimeout() {}});
   const agent = {id:'sample', name:'Sample', url:'https://example.invalid', ...fields};
   const card = window.createAgentCard(agent).innerHTML;
   window.openAgentPanel(agent);
   return {
-    card, panel:nodes['agent-panel-body'].innerHTML,
+    card, requests, panel:nodes['agent-panel-body'].innerHTML,
     async check() {
       window.runHealthCheck(agent, element());
       await new Promise(resolve => setImmediate(resolve));
@@ -84,4 +86,56 @@ test('health result uses discovery over an older read and preserves null and zer
   assert.doesNotMatch(mcp, /Card Found|\/ 100/);
   assert.match(await render({}, null, {trust_score:0, score:94}).check(), />0 \/ 100/);
   assert.match(await render({}, null, {trust_score:null, score:94}).check(), /No score/);
+});
+
+test('a shared ID withholds stale scores, certifications and identity even without a sibling on screen', async () => {
+  for (const signal of [{ambiguous_id:true}, {verification_status:'ambiguous'}]) {
+    const view = render({...signal, id:'shared', url:'https://one.invalid/', trust_score:96,
+      trust_tier:'verified', identity_registered:true, nip05:'hidden@example.invalid',
+      npub:'npub-stale', did:'did:old', certification_tier:'Gold'});
+    for (const html of [view.card, view.panel, await view.check()]) {
+      assert.match(html, /Shared ID/);
+      assert.doesNotMatch(html, /96 \/ 100|trust-bar|Verified|npub-stale|did:old|hidden@|Gold|Check Now|Claim This Agent/);
+    }
+    assert.match(view.card, /<details[^>]* open>/);
+    assert.match(view.panel, /one\.invalid/);
+    assert.deepEqual(view.requests, []);
+  }
+});
+
+test('unattributed evidence withholds a platform number but keeps independent identity and warning', async () => {
+  const result = render({trust_score:98, score_scope:'unattributed', trust_tier:'suspicious',
+    npub:'npub-listing', a2a_support:'Yes'});
+  for (const html of [result.card, result.panel, await result.check()]) {
+    assert.match(html, /A2A score withheld/);
+    assert.match(html, /host’s score does not apply/);
+    assert.match(html, /Suspicious/);
+    assert.doesNotMatch(html, /98 \/ 100|trust-bar|Check Now|MCP-only/);
+  }
+  assert.match(result.card, /npub-listing/);
+  assert.deepEqual(result.requests, []);
+});
+
+test('a registry conflict vetoes the parallel score and never auto-selects a candidate', async () => {
+  const conflict = {conflict:true, detail:'ambiguous_agent_id', candidates:[{url:'https://other.invalid'}]};
+  const score = {trust_score:97, trust_tier:'verified'};
+  for (const [d,t] of [[conflict,score], [score,conflict]]) {
+    const view = render({}, d, t);
+    const html = await view.check();
+    assert.match(html, /Shared ID/);
+    assert.doesNotMatch(html, /97|other.invalid/);
+    assert.equal(view.requests.length, 2);
+    await view.check();
+    assert.equal(view.requests.length, 2);
+  }
+  const stale = await render({}, {conflict:true, detail:'stale_scan_target'}, score).check();
+  assert.doesNotMatch(stale, /Shared ID|97/);
+  assert.match(stale, /Refresh/);
+});
+
+test('a fresh withheld response cannot fall back to a previous platform score', async () => {
+  const older = {trust_score:99, trust_tier:'verified'};
+  const html = await render(older, {score_scope:'unattributed',trust_score:null}, older).check();
+  assert.match(html, /A2A score withheld/);
+  assert.doesNotMatch(html, /99|Card Found|trust-bar/);
 });

@@ -1003,6 +1003,17 @@ a, button, [role="button"], [role="link"], input, textarea, select {
   background: var(--color-surface-2);
   color: var(--color-text-faint);
 }
+.agent-card__trust--hold {
+  justify-content: flex-start;
+  min-width: 0;
+}
+.agent-card__explanation {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .agent-card__warning {
   flex-basis: 100%;
 }
