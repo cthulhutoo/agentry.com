@@ -279,25 +279,39 @@
   }
 
   // ==================== TRUST HELPERS ====================
-  function getTrustTierIcon(tier) {
-    if (tier === 'verified') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>';
-    if (tier === 'basic') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
-    if (tier === 'suspicious') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  // Scope comes from the report. A service can support both protocols,
+  // and a missing card can also mean a previously working card disappeared.
+  function isMcpOnly(report) {
+    return report.score_scope === 'mcp_only' && report.trust_score == null &&
+      report.trust_tier !== 'suspicious';
   }
 
-  function getTrustTierLabel(tier) {
-    if (tier === 'verified') return 'Verified';
-    if (tier === 'basic') return 'Basic';
-    if (tier === 'suspicious') return 'Suspicious';
-    return 'Unverified';
-  }
+  function cardScoreHtml(report, showTier = false) {
+    if (isMcpOnly(report)) {
+      return '<div class="agent-card__trust"><span class="agent-card__trust-tier agent-card__trust-tier--unverified">MCP-only</span>' +
+        '<span class="agent-card__trust-score">A2A scoring not applicable</span></div>';
+    }
 
-  function getTrustBarClass(score) {
-    if (score === null || score === undefined) return 'none';
-    if (score >= 80) return 'high';
-    if (score >= 50) return 'medium';
-    return 'low';
+    const score = report.trust_score;
+    const tier = report.trust_tier;
+    const scored = Number.isFinite(score) && score >= 0 && score <= 100;
+    const warning = tier === 'suspicious';
+    let label = 'A2A card score';
+    let bar = '';
+    if (scored && !warning) {
+      // A number alone cannot promote a listing to a higher tier.
+      const verified = tier === 'verified' && score >= 80;
+      const basic = tier === 'basic' && score >= 50 && score < 80;
+      if (showTier) label += verified ? ' · Verified' : basic ? ' · Basic' : ' · Unverified';
+      const tone = verified ? 'high' : basic ? 'medium' : 'low';
+      bar = '<span class="agent-card__trust-bar" aria-hidden="true">' +
+        '<span class="agent-card__trust-bar-fill agent-card__trust-bar-fill--' + tone +
+        '" style="width:' + score + '%"></span></span>';
+    }
+    return '<div class="agent-card__trust">' +
+      (warning ? '<div class="agent-card__warning"><strong class="agent-card__trust-tier agent-card__trust-tier--suspicious">Suspicious</strong></div>' : '') +
+      '<span class="agent-card__trust-tier agent-card__trust-tier--unverified">' + label + '</span>' +
+      '<span class="agent-card__trust-score">' + (scored ? score + ' / 100' : 'No score') + bar + '</span></div>';
   }
 
   function timeAgo(dateStr) {
@@ -329,8 +343,6 @@
     const a2aLabel = agent.a2a_support === 'Yes' ? 'A2A' : agent.a2a_support === 'No' ? 'No A2A' : 'A2A ?';
     const mcpLabel = agent.mcp_support === 'Yes' ? 'MCP' : agent.mcp_support === 'No' ? 'No MCP' : 'MCP ?';
 
-    const score = agent.trust_score;
-    const hasScore = Number.isFinite(score) && score >= 0 && score <= 100;
     const lastChecked = timeAgo(agent.last_card_check);
     const details = [
       ['Agent ID', agent.id], ['URL', agent.url], ['NIP-05', agent.nip05],
@@ -350,13 +362,7 @@
         '<span class="agent-card__category">' + escapeHtml(agent.category) + '</span>' +
       '</div>' +
       '<p class="agent-card__desc">' + escapeHtml(agent.description) + '</p>' +
-      '<div class="agent-card__trust">' +
-        '<span class="agent-card__trust-tier agent-card__trust-tier--unverified">A2A card score</span>' +
-        (hasScore ? '<span class="agent-card__trust-score">' +
-          Math.round(score) + ' / 100' +
-          '<span class="agent-card__trust-bar"><span class="agent-card__trust-bar-fill agent-card__trust-bar-fill--' + getTrustBarClass(score) + '" style="width:' + score + '%"></span></span>' +
-        '</span>' : '<span class="agent-card__trust-score">No score</span>') +
-      '</div>' +
+      cardScoreHtml(agent) +
       '<div class="agent-card__pricing">' +
         '<span class="agent-card__pricing-model">' + escapeHtml(agent.pricing_model || 'Pricing unknown') + '</span>' +
         (agent.starting_price ? '<span>&middot;</span><span>' + escapeHtml(agent.starting_price) + '</span>' : '') +
@@ -667,17 +673,6 @@
 
   function openAgentPanel(agent) {
     _panelAgent = agent;
-    var tier     = agent.trust_tier || 'unverified';
-    var score    = agent.trust_score;
-    var hasScore = score !== null && score !== undefined;
-    var barClass = (function(s) {
-      if (!hasScore) return 'none';
-      if (s >= 80) return 'high';
-      if (s >= 50) return 'medium';
-      return 'low';
-    })(score);
-    var barWidth = hasScore ? Math.max(4, Math.round(score)) : 0;
-
     // ---- Populate header ----
     panelHeader.innerHTML =
       '<div class="agent-panel__header-top">' +
@@ -743,16 +738,7 @@
 
         // Row: trust score + security score (inline)
         '<div class="panel-trust-row">' +
-          '<span class="agent-card__trust-tier agent-card__trust-tier--' + tier + '" style="white-space:nowrap">' +
-            getTrustTierIcon(tier) +
-            getTrustTierLabel(tier) +
-          '</span>' +
-          (hasScore
-            ? '<div class="panel-trust-score-wrap">' +
-                '<span style="font-weight:600;color:var(--color-text)">' + Math.round(score) + '</span>' +
-                '<div class="panel-trust-bar"><div class="panel-trust-bar-fill panel-trust-bar-fill--' + barClass + '" style="width:' + barWidth + '%"></div></div>' +
-              '</div>'
-            : '<span style="font-size:var(--text-xs);color:var(--color-text-faint)">No score yet</span>') +
+          cardScoreHtml(agent, true) +
           '<span id="panel-security-inline" class="panel-security-inline"></span>' +
         '</div>' +
 
@@ -763,7 +749,7 @@
         '<div class="panel-trust-meta">' +
           (agent.certification_tier ? '<span class="panel-trust-meta-item">Cert: ' + escapeHtml(agent.certification_tier) + '</span>' : '') +
           '<span class="panel-trust-meta-item">Checked: ' + lastChecked + '</span>' +
-          '<button class="panel-trust-meta-link" id="panel-health-toggle">Test availability</button>' +
+          (isMcpOnly(agent) ? '' : '<button class="panel-trust-meta-link" id="panel-health-toggle">Test A2A availability</button>') +
         '</div>' +
 
         // Expandable health check (hidden by default)
@@ -799,7 +785,7 @@
       })
       .replace(/([{}])/g, '<span class="json-brace">$1</span>');
 
-    var isUnverified = (tier === 'unverified');
+    var isUnverified = (agent.trust_tier || 'unverified') === 'unverified';
 
     var zone3 =
       '<div class="panel-zone panel-zone--connect">' +
@@ -1254,8 +1240,19 @@
       var hasProvider = d ? !!(d.has_provider || (d.checks && d.checks.has_provider) || (d.agent_card && d.agent_card.provider)) : null;
       var hasSkills   = d ? !!(d.has_skills   || (d.checks && d.checks.has_skills)   || (d.agent_card && d.agent_card.skills && d.agent_card.skills.length > 0)) : null;
 
-      // Updated trust score
-      var newScore = t ? (t.trust_score || t.score || null) : null;
+      // The parallel trust read can predate discovery. Keep each score with
+      // its own tier and scope, including an explicit null or a real zero.
+      const source = d && (d.trust_score !== undefined || d.score_scope === 'mcp_only') ? d : t;
+      const report = source && {
+        score_scope: source.score_scope,
+        trust_score: source.trust_score !== undefined || source.score_scope ? source.trust_score : source.score,
+        trust_tier: source.trust_tier || (agent.trust_tier === 'suspicious' ? 'suspicious' : undefined)
+      };
+      const scoreHtml = report ? cardScoreHtml(report) : '';
+      if (report && isMcpOnly(report)) {
+        resultsEl.innerHTML = scoreHtml;
+        return;
+      }
 
       function statusIcon(val) {
         if (val === null) return '<span style="color:var(--color-text-faint)">—</span>';
@@ -1296,16 +1293,7 @@
           '<span class="health-row__value">' + statusIcon(hasSkills) + '</span>' +
         '</div>';
 
-      if (newScore !== null) {
-        html +=
-          '<div class="health-score-update">' +
-            '<span class="health-score-update__label">Updated Trust Score</span>' +
-            '<span class="health-score-update__value">' + Math.round(newScore) + ' / 100</span>' +
-          '</div>';
-      }
-
-      html += '<div class="health-note">This check feeds into the agent\'s reputation score.</div>';
-      html += '</div>';
+      html += scoreHtml + '</div>';
 
       resultsEl.innerHTML = html;
     });
